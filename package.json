@@ -68,7 +68,7 @@
     "check:i18n:browser": "node scripts/check-i18n-offline-browser.ts && node scripts/check-i18n-admin.ts && node scripts/check-i18n-admin-inner.ts && node scripts/check-i18n-admin-pages.ts && node scripts/check-i18n-editor-ui.ts && node scripts/check-admin-account-browser.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.1.2",
+    "@types/node": "^26.6.11",
     "@types/qrcode": "^1.5.6",
     "typescript": "^7.0.2"
   },
