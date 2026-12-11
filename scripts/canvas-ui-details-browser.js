@@ -1,0 +1,36 @@
+(async()=>{
+ const check=(value,message)=>{if(!value)throw Error(message)},wait=ms=>new Promise(r=>setTimeout(r,ms));
+ const docHost=document.createElement('div');docHost.id='catCard';document.body.append(docHost);
+ const docProbe=document.createElement('pre');docProbe.className='c-ctxt';docHost.append(docProbe);
+ check(getComputedStyle(docProbe,'::-webkit-scrollbar').width==='10px','document scrollbar uses standard gutter');
+ check(getComputedStyle(docProbe,'::-webkit-scrollbar-thumb').borderTopWidth==='2px','document scrollbar transparent inset');docHost.remove();
+ const refProbe=document.createElement('div');refProbe.className='g-up';document.querySelector('#gbar').append(refProbe);
+ check(getComputedStyle(refProbe,'::-webkit-scrollbar').height==='10px','reference scrollbar uses standard gutter');
+ check(getComputedStyle(refProbe,'::-webkit-scrollbar-button').display==='none','reference scrollbar has no native arrows');refProbe.remove();
+ const menu=document.querySelector('#menu'),bar=document.querySelector('#nbar');
+ check(menu.style.display==='block','native pointer crossing reaches the submenu without dismissal');
+ const trigger=bar.querySelector('[data-vb=breakdown]');check(trigger,'video toolbar ready');
+ trigger.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}));await wait(100);
+ const style=getComputedStyle(menu);check(style.backdropFilter==='blur(16px)','menu backdrop');check(style.boxShadow.includes('32px'),'menu shadow');check(Math.abs(menu.getBoundingClientRect().width-160)<1,'reference menu width');
+ check(menu.querySelectorAll('button').length===4,'four menu actions');check(!menu.querySelector('.k'),'disabled reason does not squeeze menu label');
+ const center=el=>{const r=el.getBoundingClientRect();return r.x+r.width/2};check(Math.abs(center(menu)-center(trigger))<2,'menu centered on trigger');
+ bar.dispatchEvent(new PointerEvent('pointerover',{bubbles:true,pointerType:'mouse'}));check(menu.style.display==='block','toolbar padding does not instantly dismiss');
+ menu.dispatchEvent(new PointerEvent('pointerenter',{pointerType:'mouse'}));await wait(250);check(menu.style.display==='block','enter menu cancels pending dismissal');
+ document.querySelector('[data-video-tool=cut]').click();await wait(100);check(getComputedStyle(document.querySelector('#vclip')).display!=='none','trim is reachable');document.querySelector('[data-vc=cancel]').click();
+ if(!agtOn())await window.agtToggle();await wait(400);
+ const input=document.querySelector('#agtIn');check(input,'agent input');
+ input.innerHTML=Array.from({length:80},(_,i)=>'<div>paragraph '+i+' repeated text to fill the composer</div>').join('');
+ const row=input.children[50];row.textContent='before @video-browser after';const text=row.firstChild;
+ input.focus({preventScroll:true});const selection=getSelection(),range=document.createRange();range.setStart(text,'before @video-browser'.length);range.collapse(true);selection.removeAllRanges();selection.addRange(range);input.scrollTop=row.offsetTop-input.offsetTop-30;await wait(80);
+ const scroll=input.scrollTop;check(scroll>0,'long draft is scrolled');
+ document.querySelector('#agtMdlBtn').focus({preventScroll:true});
+ agtAtTake({k:'n',label:'视频素材',ico:AGT_I.layer,id:'video-browser'});await wait(80);
+ check(row.querySelector('.a-tag')?.dataset.nid==='video-browser','mention stays in original paragraph');check(row.textContent.startsWith('before '),'prefix preserved');check(row.textContent.endsWith(' after'),'suffix preserved');check(!row.textContent.includes('@video-browser'),'typed query replaced');check(Math.abs(input.scrollTop-scroll)<2,'long draft scroll preserved');check(input.children[0].querySelector('.a-tag')===null,'mention is not inserted at the top');
+ check(selection.anchorNode?.previousSibling?.classList.contains('a-tag'),'caret follows inserted pill');
+ agtTagIns('@second','second',AGT_I.layer,'','video-browser');check(row.querySelectorAll('.a-tag').length===2,'consecutive mention stays at caret');
+ centerNode('director-ui');await wait(700);
+ const host=document.querySelector('.dc-assistant-host'),plus=host?.querySelector('[data-attach]'),send=host?.querySelector('[type=submit]');check(plus&&send,'director composer');
+ check(getComputedStyle(plus).borderRadius==='8px','square add radius');check(getComputedStyle(send).borderRadius==='12px','send rounded square');check(getComputedStyle(send).backgroundColor==='rgb(255, 255, 255)','send white background');check(getComputedStyle(send).opacity==='0.4','empty send disabled appearance');check(send.querySelector('svg').getBoundingClientRect().width===16,'send icon 16px');
+ host.querySelector('textarea').value='a scene';host.querySelector('textarea').dispatchEvent(new Event('input',{bubbles:true}));await wait(200);check(!send.disabled&&getComputedStyle(send).opacity==='1','nonempty send enabled');
+ return JSON.stringify({ok:true,scroll});
+})().catch(error=>JSON.stringify({error:error.message,stack:error.stack}))

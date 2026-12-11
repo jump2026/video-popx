@@ -1,0 +1,22 @@
+{
+  "admin": "后台管理",
+  "account": "账号 {{name}}",
+  "owner": "所有者",
+  "member": "成员",
+  "editNickname": "修改昵称",
+  "nicknameTitle": "改成你想被大家看到的名字。TV Show 和后台都优先显示昵称",
+  "theme": "模式切换",
+  "themeTitle": "在夜间和白天之间切换。选择记在这台机器上，换台机器要再选一次",
+  "logout": "退出登录",
+  "switchLanguage": "切换语言",
+  "switchFailed": "语言切换失败，请重试",
+  "nickname": "昵称",
+  "nicknameHint": "TV Show 和后台都会优先显示昵称。最多 20 个字，留空就用账号名「{{account}}」。",
+  "saving": "正在保存…",
+  "unsaved": "页面有未保存的修改，请先保存后再切换语言",
+  "localTaskRunning": "浏览器本地任务正在运行，完成后再切换语言",
+  "unsentDraft": "当前有未发送的文字或附件，请先发送或清空，再切换语言",
+  "saveFailed": "修改尚未保存成功，请先处理保存失败，再切换语言",
+  "savePending": "修改仍在保存，请稍后再切换语言",
+  "closeEditorFirst": "请先保存并关闭导演台、剪辑或音频编辑器，再切换语言"
+}

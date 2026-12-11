@@ -1,0 +1,7 @@
+{
+  "name": "popxtv",
+  "version": "1.0.0",
+  "description": "在 Claude Code 里用 PopxTV 做影像：读写画布、出图出片出声、剪辑导出、把活交给画布助手；附三条做法：画布作品整理成导演提案、Blender 白模转实拍、配乐驱动的一镜到底产品广告。",
+  "author": { "name": "PopxTV" },
+  "keywords": ["video", "image", "canvas", "seedance", "storyboard"]
+}

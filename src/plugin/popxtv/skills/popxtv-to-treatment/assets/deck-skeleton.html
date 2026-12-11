@@ -1,0 +1,394 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>〔替换：歌名〕 · Director Treatment</title>
+<!--
+  PopxTV 导演提案翻页骨架。用法：
+  1. 整份复制成 treatment/index.html，再按 plan.md 增删 <section class="slide">。
+  2. 带「〔替换」字样的地方都要换成真内容；pack_treatment.py 会把漏换的报出来。
+  3. :root 里的五个颜色变量换成从素材推出来的色卡（design.md §5）。
+  4. 每页 data-toc 写中文目录名；续页写「分镜表（续）」这类。
+  5. 封面、尾页加 class="bare"：不显示页码和章节角标。
+  6. 有 Studio 标识时才保留 .studio（每页都放）；没有就把所有 .studio 删掉。
+  缩放、目录、键盘、全屏、离页暂停、媒体报错、打印都已经写好，改样式时别改坏。
+-->
+<style>
+:root{
+  --accent:#d9543f; --accent-alt:#ef8f62; --bg:#0f1013; --text:#f3efe8; --muted:#a39d93;
+  --font-zh:"Songti SC Light","STSongti-SC-Light","Songti SC","Noto Serif SC","Noto Serif CJK SC","Source Han Serif SC","STSong","SimSun","PingFang SC","Noto Sans CJK SC","Microsoft YaHei",serif;
+  --font-en:Baskerville,"Baskerville Old Face","Times New Roman","Liberation Serif","DejaVu Serif",serif;
+  --pad-x:96px;          /* 页宽 5% */
+  --title-top:64px;      /* 内容页英文大标题的统一纵向锚点 */
+  --body-top:212px;      /* 正文区上沿 */
+  --body-bottom:168px;   /* 正文区下沿离页底的距离（让出章节角标和页脚） */
+  --cut-line:var(--accent);
+  --cut-ink:var(--bg);   /* 镜号字色：在 --cut-line 上量对比，白和深色里取高的那个（至少 4.5:1） */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#000;overflow:hidden}
+body{font-family:var(--font-zh);font-weight:300;color:var(--text);-webkit-font-smoothing:antialiased}
+.en{font-family:var(--font-en);font-weight:400}
+
+/* 固定 1920×1080 逻辑画布，整体等比缩放 */
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:50% 50%;outline:none}
+.slide{position:absolute;inset:0;display:none;overflow:hidden;background:var(--bg)}
+.slide.on{display:block}
+
+/* 分层：底色 → 低透明背景图 → 局部渐变遮罩 → 前景 */
+.bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.bg img{width:100%;height:100%;object-fit:cover;opacity:.22;filter:blur(12px);transform:scale(1.06)}
+.bg.clear img{opacity:1;filter:none;transform:none}
+.shade{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(15,16,19,.82) 0%,rgba(15,16,19,.35) 45%,rgba(15,16,19,.85) 100%)}
+.slide>h1,.slide>.body,.slide>.chapter,.slide>.footer,.slide>.pageno,.slide>.studio,.slide>.hero{position:absolute;z-index:2}
+
+/* 内容页标题：水平居中、纵向锚点全篇一致 */
+.slide>h1{left:var(--pad-x);right:var(--pad-x);top:var(--title-top);text-align:center;font-family:var(--font-en);font-weight:400;font-size:100px;line-height:1.08;letter-spacing:0}
+.body{left:var(--pad-x);right:var(--pad-x);top:var(--body-top);bottom:var(--body-bottom);display:flex;flex-direction:column;justify-content:center}
+.lead{font-size:32px;line-height:1.7}
+.hl{color:var(--accent)}
+
+/* 页脚、页码、章节角标、Studio 角标 */
+.footer{left:var(--pad-x);bottom:56px;font-family:var(--font-en);font-size:22px;color:var(--muted)}
+.pageno{right:var(--pad-x);bottom:56px;font-family:var(--font-en);font-size:22px;color:var(--muted)}
+.chapter{left:var(--pad-x);bottom:92px;font-size:22px;line-height:1.45;color:var(--muted);font-weight:400}
+.studio{right:var(--pad-x);top:44px;height:40px;display:flex;align-items:center;font-family:var(--font-en);font-size:22px;color:var(--text)}
+.studio img{height:100%;width:auto;display:block}
+.bare .pageno,.bare .chapter{display:none}
+
+/* 封面 / 尾页：标题加一句短语整体居中 */
+.hero{inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 var(--pad-x)}
+.hero h1{font-family:var(--font-en);font-weight:400;font-size:168px;line-height:1.02}
+.hero p{margin-top:28px;font-size:36px;line-height:1.5}
+
+/* 居中概念页 */
+.concept{align-items:center;text-align:center}
+.concept .core{font-size:42px;line-height:1.5;color:var(--accent);font-weight:400;margin-bottom:40px}
+.concept .lead{max-width:1180px}
+
+/* 音乐结构版：歌词 + 播放器作为一个组，在正文区里垂直居中 */
+.lyrics{column-count:2;column-gap:96px;font-size:26px;line-height:1.6}   /* 先竖着读完左栏再读右栏，顺序就是歌的顺序 */
+.lyrics .seg{break-inside:avoid;margin-bottom:22px}
+.lyrics .seg b{display:block;font-size:22px;font-weight:400;color:var(--accent)}
+.player{margin-top:36px;display:flex;justify-content:center}
+.player audio{width:720px}
+
+/* 横向镜头带：图组与文字组同宽、左右对齐 */
+.band{display:flex;gap:16px}
+.band img{display:block;flex:1 1 0;min-width:0;width:100%;height:auto}
+.band-text{margin-top:36px;display:grid;grid-template-columns:auto 1fr;column-gap:40px;align-items:baseline}
+.band-text .when{font-size:40px;color:var(--accent);font-weight:400;white-space:nowrap}
+.band-text .lead{font-size:28px}
+
+/* 镜头网格：4 列 × 2 行，每格上图下文 */
+.grid{display:grid;grid-template-columns:repeat(4,1fr);column-gap:32px;row-gap:24px;align-content:center}
+.cut{min-width:0}
+.cut .frame{position:relative;border:3px solid var(--cut-line)}
+.cut .frame img{display:block;width:100%;height:auto}
+.cut .no{position:absolute;left:0;top:0;background:var(--cut-line);color:var(--cut-ink);font-family:var(--font-en);font-weight:400;font-size:22px;line-height:1;padding:5px 9px}
+.cut figcaption{margin-top:10px;font-size:22px;line-height:1.4}
+.cut figcaption b{display:block;font-weight:400;color:var(--muted)}
+
+/* 居中主画面（影像页、场景页） */
+.feature{align-items:center}
+.feature video,.feature img.main{max-width:100%;max-height:640px;width:auto;height:auto}
+.feature video{display:block}
+.feature figure{display:flex;flex-direction:column;align-items:flex-start;max-height:100%}
+.feature figcaption{margin-top:14px;font-size:22px;color:var(--muted)}
+
+/* 媒体加载失败的提示 */
+.media-error{padding:14px 18px;border-left:3px solid var(--accent);background:rgba(0,0,0,.45);font-size:22px;line-height:1.5;color:var(--text)}
+.media-error a{color:var(--accent-alt)}
+.print-only{display:none!important}
+
+/* 导航：单独一层，空闲时淡出 */
+#nav{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);z-index:20;display:flex;gap:6px;align-items:center;padding:6px;border-radius:8px;background:rgba(20,20,22,.78);color:#eee;font:14px/1 system-ui,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif;opacity:0;transition:opacity .25s}
+body.ui #nav,#nav:focus-within,#nav:hover{opacity:1}
+#nav button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(255,255,255,.18);border-radius:6px;padding:8px 12px;cursor:pointer}
+#nav button:disabled{opacity:.35;cursor:default}
+#nav button:focus-visible,#toc button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+#counter{min-width:72px;text-align:center}
+#toc{position:fixed;right:16px;bottom:72px;z-index:21;max-height:70vh;overflow:auto;min-width:240px;padding:8px;border-radius:8px;background:rgba(20,20,22,.94);color:#eee;font:15px/1.4 system-ui,"PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+#toc[hidden]{display:none}
+#toc button{display:flex;gap:10px;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:0;border-radius:6px;padding:8px 10px;cursor:pointer}
+#toc button[aria-current="page"]{background:rgba(255,255,255,.12)}
+#toc .n{opacity:.55;min-width:2em}
+
+/* 打印：全部页按顺序一页一张，16:9 纸张、零边距 */
+@media print{
+  @page{size:1920px 1080px;margin:0}
+  html,body{height:auto;overflow:visible;background:none}
+  #deck{position:static;transform:none!important;width:1920px;height:auto}
+  .slide{display:block!important;position:relative;width:1920px;height:1080px;break-after:page;page-break-after:always}
+  .slide:last-child{break-after:auto;page-break-after:auto}
+  #nav,#toc{display:none!important}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  video,audio{display:none!important}
+  .print-only{display:block!important}
+}
+</style>
+</head>
+<body>
+<div id="deck">
+
+  <!-- 1 封面：满版海报。清楚的主视觉就保留清晰满版 + 局部渐变 -->
+  <section class="slide bare" data-toc="封面">
+    <div class="bg clear"><img src="assets/images/cover.jpg" alt="〔替换：封面画面写了什么〕"></div>
+    <div class="shade" style="background:radial-gradient(ellipse at center,rgba(15,16,19,.15) 0%,rgba(15,16,19,.7) 75%)"></div>
+    <div class="hero"><h1>〔替换：歌名原文〕</h1><p>〔替换：一句 slogan〕</p></div>
+    <div class="studio">〔替换：工作室名，或换成 img〕</div>
+    <div class="footer">Director Treatment</div>
+  </section>
+
+  <!-- 2 主题阐述：居中概念页 -->
+  <section class="slide" data-toc="主题阐述">
+    <div class="bg"><img src="assets/images/mood-01.jpg" alt=""></div>
+    <div class="shade"></div>
+    <h1>Creative Proposal</h1>
+    <div class="body concept">
+      <p class="core">〔替换：一句话核心概念〕</p>
+      <p class="lead">〔替换：灵感从哪来、和歌词旋律的情绪怎么呼应、想让观众感到什么。80–180 字〕</p>
+    </div>
+    <div class="chapter">02 主题阐述<br>〔替换：第二行〕</div>
+    <div class="studio">〔替换：工作室名，或换成 img〕</div>
+    <div class="footer">Director Treatment</div>
+    <div class="pageno">02</div>
+  </section>
+
+  <!-- 3 歌词结构：音乐结构版。顺序照歌曲时间线 -->
+  <section class="slide" data-toc="歌词结构">
+    <div class="shade" style="background:var(--bg)"></div>
+    <h1>Lyrics &amp; Structure</h1>
+    <div class="body">
+      <div class="lyrics">
+        <div class="seg"><b>前奏 00:00</b>〔替换：前奏描述或歌词〕</div>
+        <div class="seg"><b>主歌一 00:12</b>〔替换：歌词〕</div>
+        <div class="seg"><b>副歌 00:41</b>〔替换：歌词〕</div>
+        <div class="seg"><b>尾奏 03:20</b>〔替换：尾奏〕</div>
+      </div>
+      <div class="player">
+        <audio controls preload="metadata" src="assets/audio/song.mp3"></audio>
+        <p class="print-only">音频：〔替换：歌名〕（打印版不含声音）</p>
+      </div>
+    </div>
+    <div class="chapter">03 歌词结构<br>〔替换：第二行〕</div>
+    <div class="studio">〔替换：工作室名，或换成 img〕</div>
+    <div class="footer">Director Treatment</div>
+    <div class="pageno">03</div>
+  </section>
+
+  <!-- 4 故事线：横向镜头带，图组和文字组同宽 -->
+  <section class="slide" data-toc="故事线 · 主歌一">
+    <div class="bg"><img src="assets/images/mood-01.jpg" alt=""></div>
+    <div class="shade"></div>
+    <h1>Storyline</h1>
+    <div class="body">
+      <div class="band">
+        <img src="assets/images/story-01a.jpg" alt="〔替换：画面内容〕">
+        <img src="assets/images/story-01b.jpg" alt="〔替换：画面内容〕">
+        <img src="assets/images/story-01c.jpg" alt="〔替换：画面内容〕">
+      </div>
+      <div class="band-text">
+        <div class="when">〔替换：00:12 主歌一〕</div>
+        <p class="lead">〔替换：这段发生了什么、人物状态、动作和音乐怎么咬合〕</p>
+      </div>
+    </div>
+    <div class="chapter">05 故事线<br>〔替换：主歌一〕</div>
+    <div class="studio">〔替换：工作室名，或换成 img〕</div>
+    <div class="footer">Director Treatment</div>
+    <div class="pageno">04</div>
+  </section>
+
+  <!-- 5 分镜表：镜头网格，每页最多 8 镜，镜号跨页连续 -->
+  <section class="slide" data-toc="分镜表">
+    <div class="shade" style="background:var(--bg)"></div>
+    <h1>Storyboard</h1>
+    <div class="body">
+      <div class="grid">
+        <figure class="cut">
+          <div class="frame"><img src="assets/images/cut-01.jpg" alt="〔替换：画面内容〕"><span class="no">CUT1</span></div>
+          <figcaption><b>〔替换：近景 · 4 秒〕</b>〔替换：一到两行动作或运镜〕</figcaption>
+        </figure>
+        <figure class="cut">
+          <div class="frame"><img src="assets/images/cut-02.jpg" alt="〔替换：画面内容〕"><span class="no">CUT2</span></div>
+          <figcaption><b>〔替换：景别 · 画面时点 00:31〕</b>〔替换：说明〕</figcaption>
+        </figure>
+        <!-- 照这个格式继续，一页不超过 8 格；末页保留真实余数，不复制凑数 -->
+      </div>
+    </div>
+    <div class="chapter">06 分镜表<br>〔替换：CUT1–CUT8〕</div>
+    <div class="studio">〔替换：工作室名，或换成 img〕</div>
+    <div class="footer">Director Treatment</div>
+    <div class="pageno">05</div>
+  </section>
+
+  <!-- 可选 影像页：只有用户要放视频才保留，紧挨尾页之前 -->
+  <section class="slide" data-toc="影像">
+    <div class="bg"><img src="assets/images/film-poster.jpg" alt=""></div>
+    <div class="shade"></div>
+    <h1>The Film</h1>
+    <div class="body feature">
+      <figure>
+        <video controls playsinline preload="metadata" poster="assets/images/film-poster.jpg" src="assets/video/film.mp4"></video>
+        <img class="print-only main" src="assets/images/film-poster.jpg" alt="〔替换：视频封面〕">
+        <figcaption>〔替换：这段视频是什么版本，照证据写〕</figcaption>
+      </figure>
+    </div>
+    <div class="chapter">影像<br>〔替换：第二行〕</div>
+    <div class="studio">〔替换：工作室名，或换成 img〕</div>
+    <div class="footer">Director Treatment</div>
+    <div class="pageno">06</div>
+  </section>
+
+  <!-- 末 尾页：主视觉呼应封面 -->
+  <section class="slide bare" data-toc="尾页">
+    <div class="bg clear"><img src="assets/images/end.jpg" alt=""></div>
+    <div class="shade" style="background:radial-gradient(ellipse at center,rgba(15,16,19,.2) 0%,rgba(15,16,19,.75) 75%)"></div>
+    <div class="hero"><h1>Thanks for Watching</h1><p>〔替换：可选的一句收尾，不要就删掉这一行〕</p></div>
+    <div class="studio">〔替换：工作室名，或换成 img〕</div>
+    <div class="footer">Director Treatment</div>
+  </section>
+
+</div>
+
+<nav id="nav" aria-label="翻页">
+  <button type="button" id="prev" aria-label="上一页">上一页</button>
+  <span id="counter" aria-live="polite">1 / 1</span>
+  <button type="button" id="next" aria-label="下一页">下一页</button>
+  <button type="button" id="tocBtn" aria-expanded="false" aria-controls="toc">目录</button>
+  <button type="button" id="fsBtn">全屏</button>
+</nav>
+<div id="toc" role="dialog" aria-label="目录" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var total = slides.length, cur = -1;
+  var prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next');
+  var counter = document.getElementById('counter');
+  var tocBtn = document.getElementById('tocBtn'), toc = document.getElementById('toc');
+  var fsBtn = document.getElementById('fsBtn');
+  deck.setAttribute('tabindex', '-1');  /* 关目录后把焦点放回页面，方向键接着能翻 */
+
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    deck.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+  }
+
+  function pauseOthers(keep) {
+    slides.forEach(function (sl, i) {
+      if (i === keep) return;
+      sl.querySelectorAll('video,audio').forEach(function (m) { try { m.pause(); } catch (e) {} });
+    });
+  }
+
+  function show(n) {
+    n = Math.max(0, Math.min(total - 1, n));
+    if (n === cur) return;
+    if (cur >= 0) { slides[cur].classList.remove('on'); slides[cur].setAttribute('aria-hidden', 'true'); }
+    cur = n;
+    slides[cur].classList.add('on');
+    slides[cur].removeAttribute('aria-hidden');
+    pauseOthers(cur);
+    counter.textContent = (cur + 1) + ' / ' + total;
+    prevBtn.disabled = cur === 0;
+    nextBtn.disabled = cur === total - 1;
+    Array.prototype.forEach.call(toc.querySelectorAll('button'), function (b, i) {
+      if (i === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#' + (cur + 1)); } catch (e) {}
+  }
+
+  function fromHash() {
+    var m = /^#(\d+)$/.exec(location.hash || '');
+    return m ? parseInt(m[1], 10) - 1 : 0;
+  }
+
+  /* 目录：每页的 data-toc */
+  slides.forEach(function (sl, i) {
+    sl.setAttribute('aria-hidden', 'true');
+    var b = document.createElement('button');
+    b.type = 'button';
+    var n = document.createElement('span'); n.className = 'n'; n.textContent = String(i + 1);
+    var t = document.createElement('span'); t.textContent = sl.getAttribute('data-toc') || ('第 ' + (i + 1) + ' 页');
+    b.appendChild(n); b.appendChild(t);
+    b.addEventListener('click', function () { show(i); closeToc(); deck.focus({ preventScroll: true }); });
+    toc.appendChild(b);
+  });
+  function openToc() { toc.hidden = false; tocBtn.setAttribute('aria-expanded', 'true'); var c = toc.querySelector('[aria-current]') || toc.querySelector('button'); if (c) c.focus(); }
+  function closeToc() { toc.hidden = true; tocBtn.setAttribute('aria-expanded', 'false'); }
+  tocBtn.addEventListener('click', function () { if (toc.hidden) openToc(); else closeToc(); });
+
+  prevBtn.addEventListener('click', function () { show(cur - 1); });
+  nextBtn.addEventListener('click', function () { show(cur + 1); });
+
+  /* 键盘：焦点在输入框或媒体控件上时不抢键 */
+  document.addEventListener('keydown', function (e) {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target, tag = t && t.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'VIDEO' || tag === 'AUDIO' || (t && t.isContentEditable)) return;
+    if (e.key === 'Escape' && !toc.hidden) { closeToc(); tocBtn.focus(); return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') show(cur + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') show(cur - 1);
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(total - 1);
+    else return;
+    e.preventDefault();
+  });
+
+  /* 全屏：不可用时翻页照常 */
+  var root = document.documentElement;
+  var reqFs = root.requestFullscreen || root.webkitRequestFullscreen;
+  var exitFs = document.exitFullscreen || document.webkitExitFullscreen;
+  function fsEl() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  if (!reqFs) { fsBtn.disabled = true; fsBtn.title = '这个浏览器不支持全屏，翻页不受影响'; }
+  fsBtn.addEventListener('click', function () {
+    try {
+      var p = fsEl() ? exitFs.call(document) : reqFs.call(root);
+      if (p && p.catch) p.catch(function () { fsBtn.title = '浏览器没有允许全屏，翻页不受影响'; });
+    } catch (e) { fsBtn.title = '浏览器没有允许全屏，翻页不受影响'; }
+  });
+  function fsLabel() { fsBtn.textContent = fsEl() ? '退出全屏' : '全屏'; }
+  document.addEventListener('fullscreenchange', fsLabel);
+  document.addEventListener('webkitfullscreenchange', fsLabel);
+
+  /* 媒体加载失败：就地给中文提示，不影响翻页 */
+  document.addEventListener('error', function (e) {
+    var el = e.target;
+    if (!el || !el.tagName) return;
+    var m = el.tagName === 'SOURCE' ? el.parentNode : el;
+    if (!m || ['IMG', 'VIDEO', 'AUDIO'].indexOf(m.tagName) < 0 || m.getAttribute('data-failed')) return;
+    if (m.tagName === 'IMG' && m.closest('.bg')) { m.style.display = 'none'; return; }
+    m.setAttribute('data-failed', '1');
+    var note = document.createElement('div');
+    note.className = 'media-error';
+    note.textContent = m.tagName === 'IMG' ? '这张图没有加载出来' + (m.alt ? '：' + m.alt : '')
+      : m.tagName === 'VIDEO' ? '这段视频没有加载出来。' : '这段音频没有加载出来。';
+    var origin = m.getAttribute('data-origin');
+    if (origin && /^https:\/\//.test(origin)) {
+      var a = document.createElement('a'); a.href = origin; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '打开原始链接';
+      note.appendChild(document.createTextNode(' ')); note.appendChild(a);
+    }
+    if (m.tagName === 'IMG') m.style.display = 'none';
+    m.insertAdjacentElement('afterend', note);
+  }, true);
+
+  /* 导航条：动鼠标或按键时出现，空闲后淡出 */
+  var idle;
+  function wake() { document.body.classList.add('ui'); clearTimeout(idle); idle = setTimeout(function () { document.body.classList.remove('ui'); }, 2500); }
+  document.addEventListener('mousemove', wake);
+  document.addEventListener('keydown', wake);
+  document.addEventListener('touchstart', wake, { passive: true });
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', function () { show(fromHash()); });
+  fit();
+  show(fromHash());
+  wake();
+})();
+</script>
+</body>
+</html>

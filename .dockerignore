@@ -1,0 +1,31 @@
+# 依赖在镜像内重装（宿主机是 Windows/原生构建，拷进 Linux 容器会坏）
+node_modules/
+dist/
+
+# 运行时数据与密钥，永远不进镜像
+data/
+data.backup-*/
+data.backup.*/
+**/data.backup-*/
+**/data.backup.*/
+.env
+.env.*
+!.env.example
+**/*.pem
+**/*.key
+.tools/
+.cache/
+.codegraph/
+.popx/
+assets/skills/minimax-h3/
+assets/skills/.minimax-h3-download-*
+
+# 版本控制与本机配置
+.git/
+.github/
+.claude/
+
+# 临时素材
+tmp/
+*.mp4
+core.*

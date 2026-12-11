@@ -1,0 +1,17 @@
+{
+  "process": "View creation process",
+  "like": "Like",
+  "share": "Share",
+  "description": "Description",
+  "aiContent": "Contains AI-generated content",
+  "original": "Original",
+  "previewNotReady": "The preview is not ready yet",
+  "originalUnsupported": "Your browser cannot play the original. Switched back to 480p.",
+  "playFailed": "This video could not be played",
+  "linkCopied": "Link copied",
+  "openFailed": "Could not open",
+  "copyProject": "Copy project",
+  "copyDone": "Copied: ",
+  "copyFailed": "Could not copy project: ",
+  "removed": "This item is no longer in the gallery"
+}

@@ -1,0 +1,44 @@
+dist/
+node_modules/
+/core.*
+
+# 本机私有配置：API 密钥、部署凭据。**永远不要提交**，模板见 .env.example
+/.env
+/.env.*
+!/.env.example
+# 本机导入 / 生成的私钥不得进入 Git（默认私钥已在忽略的 data/private 下）。
+*.pem
+*.key
+
+# 本地工具链（音频分离 / 视频深度的 Python 环境和模型权重），按 scripts/audio、scripts/depth 里的脚本自行安装
+/.tools/
+
+# MiniMax H3 官方 Skill：MiniMax H3 Community License，不随本仓库（Apache-2.0）分发。
+# 用 node scripts/fetch-minimax-skills.ts 按需下载
+/assets/skills/minimax-h3/
+/assets/skills/.minimax-h3-download-*
+
+# 运行时数据。**永远不要提交** ——
+# popxtv.db 里有会话 id 和 API 令牌；films/ 下是生成的图和视频。
+/data/
+
+# 预演实例，跑完就删
+/tmp/
+
+# 放在仓库根上的临时素材
+/*.mp4
+/*.png
+/*.jpg
+
+# Claude Code 的本机权限白名单，只对当前机器有意义
+/.claude/settings.json
+/.claude/settings.local.json
+
+# PopX 开放部署的本机配置（端口 / 启动命令），没有时 scripts/deploy-start.sh 用默认值
+/.popx/
+
+# 本机脚本的输出（截图、合规日报等），可能带库里的会话数据
+/.cache/
+data.backup-*/
+data.backup.*/
+.codegraph/

@@ -1,0 +1,17 @@
+{
+  "process": "查看制作过程",
+  "like": "点赞",
+  "share": "分享",
+  "description": "作品描述",
+  "aiContent": "含 AI 生成内容",
+  "original": "原画",
+  "previewNotReady": "这一条还没转好预览片",
+  "originalUnsupported": "这条原片浏览器放不了，已换回 480p",
+  "playFailed": "这一条放不出来",
+  "linkCopied": "链接已复制",
+  "openFailed": "打不开",
+  "copyProject": "复制项目",
+  "copyDone": "复制好了：",
+  "copyFailed": "复制项目失败：",
+  "removed": "这一条已经不在墙上了"
+}

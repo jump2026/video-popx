@@ -1,0 +1,7 @@
+*.sh text eol=lf
+Dockerfile text eol=lf
+
+# Preserve upstream license/generated output and the context markers in a source patch.
+assets/director/physics/LICENSE -whitespace
+assets/director/physics/ammo.mjs -whitespace
+scripts/vendor/ammo-director.patch -whitespace

@@ -1,0 +1,799 @@
+{
+  "scriptModels": {
+    "defaultKey": "seed_evolving",
+    "models": [
+      {
+        "key": "seed_evolving",
+        "label": "Doubao Seed Evolving",
+        "icon": "popx:nt-seed",
+        "description": "复杂任务编排、连续创作"
+      },
+      {
+        "key": "deepseek_v4_pro",
+        "label": "DeepSeek V4 Pro",
+        "icon": "popx:director-deepseek",
+        "description": "长文本理解、深度推理"
+      }
+    ]
+  },
+  "scriptPreset": {
+    "version": 1,
+    "genres": [
+      {
+        "key": "fantasy_xianxia",
+        "name": "玄幻修仙",
+        "coverUrl": "/assets/covers/genre/fantasy_xianxia-v2.webp"
+      },
+      {
+        "key": "urban_reality",
+        "name": "都市现实",
+        "coverUrl": "/assets/covers/genre/urban_reality-v2.webp"
+      },
+      {
+        "key": "costume_romance",
+        "name": "古装言情",
+        "coverUrl": "/assets/covers/genre/costume_romance-v2.webp"
+      },
+      {
+        "key": "mystery",
+        "name": "悬疑推理",
+        "coverUrl": "/assets/covers/genre/mystery-v2.webp"
+      },
+      {
+        "key": "horror_tale",
+        "name": "惊悚怪谈",
+        "coverUrl": "/assets/covers/genre/horror_tale-v2.webp"
+      },
+      {
+        "key": "crime_espionage",
+        "name": "犯罪谍战",
+        "coverUrl": "/assets/covers/genre/crime_espionage-v2.webp"
+      },
+      {
+        "key": "family_ethics",
+        "name": "家庭伦理",
+        "coverUrl": "/assets/covers/genre/family_ethics-v2.webp"
+      },
+      {
+        "key": "apocalypse_scifi",
+        "name": "末世科幻",
+        "coverUrl": "/assets/covers/genre/apocalypse_scifi-v2.webp"
+      },
+      {
+        "key": "historical_legend",
+        "name": "历史传奇",
+        "coverUrl": "/assets/covers/genre/historical_legend-v2.webp"
+      },
+      {
+        "key": "comedy",
+        "name": "喜剧",
+        "coverUrl": "/assets/covers/genre/comedy-v2.webp"
+      },
+      {
+        "key": "main_theme",
+        "name": "主旋律",
+        "coverUrl": "/assets/covers/genre/main_theme-v2.webp"
+      },
+      {
+        "key": "sports",
+        "name": "体育竞技",
+        "coverUrl": "/assets/covers/genre/sports-v2.webp"
+      },
+      {
+        "key": "workplace_industry",
+        "name": "职场行业",
+        "coverUrl": "/assets/covers/genre/workplace_industry-v2.webp"
+      },
+      {
+        "key": "culture_heritage",
+        "name": "文旅非遗",
+        "coverUrl": "/assets/covers/genre/culture_heritage-v2.webp"
+      },
+      {
+        "key": "other",
+        "name": "其他",
+        "freeInput": true
+      }
+    ],
+    "fields": [
+      {
+        "fieldKey": "audience",
+        "name": "目标受众",
+        "maxSelect": 2,
+        "options": [
+          {
+            "key": "male",
+            "name": "男频 -1 "
+          },
+          {
+            "key": "female",
+            "name": "女频"
+          },
+          {
+            "key": "general",
+            "name": "泛人群"
+          },
+          {
+            "key": "overseas",
+            "name": "出海"
+          },
+          {
+            "key": "silver",
+            "name": "银发"
+          },
+          {
+            "key": "other",
+            "name": "其他"
+          }
+        ]
+      },
+      {
+        "fieldKey": "characters",
+        "name": "角色设定",
+        "maxSelect": 5,
+        "options": [
+          {
+            "key": "underdog",
+            "name": "小人物"
+          },
+          {
+            "key": "office_worker",
+            "name": "打工人"
+          },
+          {
+            "key": "strong_heroine",
+            "name": "女强"
+          },
+          {
+            "key": "imperfect_growth",
+            "name": "不完美成长型"
+          },
+          {
+            "key": "professional",
+            "name": "专业型"
+          },
+          {
+            "key": "genius",
+            "name": "天才"
+          },
+          {
+            "key": "dual_lead",
+            "name": "双强"
+          },
+          {
+            "key": "schemer",
+            "name": "腹黑"
+          },
+          {
+            "key": "black_lotus",
+            "name": "黑莲花"
+          },
+          {
+            "key": "loyal_dog",
+            "name": "忠犬"
+          },
+          {
+            "key": "yandere",
+            "name": "病娇"
+          },
+          {
+            "key": "lucky_baby",
+            "name": "福宝"
+          },
+          {
+            "key": "young_lady",
+            "name": "大小姐"
+          },
+          {
+            "key": "young_master",
+            "name": "少爷"
+          },
+          {
+            "key": "prince",
+            "name": "王爷"
+          },
+          {
+            "key": "princess_consort",
+            "name": "王妃"
+          },
+          {
+            "key": "emperor",
+            "name": "皇帝"
+          },
+          {
+            "key": "general",
+            "name": "将军"
+          },
+          {
+            "key": "cultivator",
+            "name": "修士"
+          },
+          {
+            "key": "dragon_king",
+            "name": "龙王"
+          },
+          {
+            "key": "healer",
+            "name": "医者"
+          },
+          {
+            "key": "lawyer",
+            "name": "律师"
+          },
+          {
+            "key": "detective",
+            "name": "警探"
+          },
+          {
+            "key": "teacher",
+            "name": "教师"
+          },
+          {
+            "key": "model",
+            "name": "模特"
+          },
+          {
+            "key": "other",
+            "name": "其他"
+          }
+        ]
+      },
+      {
+        "fieldKey": "era",
+        "name": "时代背景",
+        "maxSelect": 2,
+        "options": [
+          {
+            "key": "ancient",
+            "name": "古代"
+          },
+          {
+            "key": "modern",
+            "name": "现代"
+          },
+          {
+            "key": "alt_world",
+            "name": "架空"
+          },
+          {
+            "key": "apocalypse",
+            "name": "末世"
+          },
+          {
+            "key": "republican",
+            "name": "民国"
+          },
+          {
+            "key": "decades_80s90s",
+            "name": "年代（80–90s）"
+          },
+          {
+            "key": "near_future",
+            "name": "近未来"
+          },
+          {
+            "key": "parallel_world",
+            "name": "平行世界"
+          },
+          {
+            "key": "multi_timeline",
+            "name": "多时空穿越"
+          },
+          {
+            "key": "other",
+            "name": "其他"
+          }
+        ]
+      },
+      {
+        "fieldKey": "highlights",
+        "name": "核心看点",
+        "maxSelect": 3,
+        "options": [
+          {
+            "key": "artifact_cheat",
+            "name": "器物金手指"
+          },
+          {
+            "key": "collect_upgrade",
+            "name": "收集升级"
+          },
+          {
+            "key": "base_survival",
+            "name": "基建生存"
+          },
+          {
+            "key": "pro_dominance",
+            "name": "专业碾压"
+          },
+          {
+            "key": "hidden_boss",
+            "name": "马甲大佬"
+          },
+          {
+            "key": "marriage_first",
+            "name": "先婚后爱"
+          },
+          {
+            "key": "rebirth_revenge",
+            "name": "重生复仇"
+          },
+          {
+            "key": "group_pet",
+            "name": "团宠被爱"
+          },
+          {
+            "key": "ip_fanwork",
+            "name": "IP二创"
+          },
+          {
+            "key": "mutual_redemption",
+            "name": "双向救赎"
+          },
+          {
+            "key": "transmigrate_world",
+            "name": "穿越异世"
+          },
+          {
+            "key": "hidden_tiger",
+            "name": "扮猪吃虎"
+          },
+          {
+            "key": "industry_insider",
+            "name": "亲历行业细节"
+          },
+          {
+            "key": "real_growth",
+            "name": "真实成长"
+          },
+          {
+            "key": "rule_taboo",
+            "name": "规则禁忌"
+          },
+          {
+            "key": "unit_mystery",
+            "name": "单元解谜"
+          },
+          {
+            "key": "culture_reuse",
+            "name": "文化元素新用"
+          },
+          {
+            "key": "style_mashup",
+            "name": "风格混搭"
+          },
+          {
+            "key": "visual_spectacle",
+            "name": "视觉奇观"
+          },
+          {
+            "key": "hidden_identity",
+            "name": "隐藏身份"
+          },
+          {
+            "key": "real_fake_heiress",
+            "name": "真假千金"
+          },
+          {
+            "key": "contract_marriage",
+            "name": "契约婚姻"
+          },
+          {
+            "key": "cute_baby_assist",
+            "name": "萌宝助攻"
+          },
+          {
+            "key": "son_in_law",
+            "name": "赘婿逆袭"
+          },
+          {
+            "key": "system_bound",
+            "name": "系统傍身"
+          },
+          {
+            "key": "bickering_lovers",
+            "name": "欢喜冤家"
+          },
+          {
+            "key": "ordinary_life",
+            "name": "普通人的处境"
+          },
+          {
+            "key": "era_group_portrait",
+            "name": "群像时代切片"
+          },
+          {
+            "key": "noona_romance",
+            "name": "姐弟恋"
+          },
+          {
+            "key": "book_transmigration",
+            "name": "穿书"
+          },
+          {
+            "key": "time_loop",
+            "name": "时间循环"
+          }
+        ]
+      },
+      {
+        "fieldKey": "visualStyle",
+        "name": "画风",
+        "maxSelect": 1,
+        "variant": "image",
+        "options": [
+          {
+            "key": "custom",
+            "name": "自定义",
+            "freeInput": true
+          },
+          {
+            "key": "cold_court_intrigue",
+            "name": "冷峻宫廷权谋",
+            "coverUrl": "/assets/covers/style/cold_court_intrigue-v2.webp"
+          },
+          {
+            "key": "cn_cold_mystery",
+            "name": "国产冷调悬疑",
+            "coverUrl": "/assets/covers/style/cn_cold_mystery-v2.webp"
+          },
+          {
+            "key": "urban_realism",
+            "name": "都市写实",
+            "coverUrl": "/assets/covers/style/urban_realism-v2.webp"
+          },
+          {
+            "key": "softlight_costume_romance",
+            "name": "柔光古装言情",
+            "coverUrl": "/assets/covers/style/softlight_costume_romance-v2.webp"
+          },
+          {
+            "key": "jp_youth_film",
+            "name": "日系青春胶片",
+            "coverUrl": "/assets/covers/style/jp_youth_film-v2.webp"
+          },
+          {
+            "key": "realistic_wuxia",
+            "name": "写实江湖武侠",
+            "coverUrl": "/assets/covers/style/realistic_wuxia-v2.webp"
+          },
+          {
+            "key": "highkey_studio_ad",
+            "name": "高调棚拍广告",
+            "coverUrl": "/assets/covers/style/highkey_studio_ad-v2.webp"
+          },
+          {
+            "key": "classic_hollywood",
+            "name": "经典好莱坞",
+            "coverUrl": "/assets/covers/style/classic_hollywood-v2.webp"
+          },
+          {
+            "key": "cyber_scifi",
+            "name": "赛博科幻",
+            "coverUrl": "/assets/covers/style/cyber_scifi-v2.webp"
+          },
+          {
+            "key": "cool_art_film",
+            "name": "冷感文艺",
+            "coverUrl": "/assets/covers/style/cool_art_film-v2.webp"
+          },
+          {
+            "key": "dark_horror",
+            "name": "暗黑恐怖",
+            "coverUrl": "/assets/covers/style/dark_horror-v2.webp"
+          },
+          {
+            "key": "fantasy_3d_animation",
+            "name": "3D 奇幻动画",
+            "coverUrl": "/assets/covers/style/fantasy_3d_animation-v2.webp"
+          },
+          {
+            "key": "industrial_texture",
+            "name": "工业质感",
+            "coverUrl": "/assets/covers/style/industrial_texture-v2.webp"
+          },
+          {
+            "key": "retro_hongkong",
+            "name": "怀旧港片",
+            "coverUrl": "/assets/covers/style/retro_hongkong-v2.webp"
+          },
+          {
+            "key": "guofeng_3d",
+            "name": "唯美国风 3D",
+            "coverUrl": "/assets/covers/style/guofeng_3d-v2.webp"
+          },
+          {
+            "key": "cel_shaded_anime",
+            "name": "三渲二动漫",
+            "coverUrl": "/assets/covers/style/cel_shaded_anime-v2.webp"
+          },
+          {
+            "key": "hyperreal_3d",
+            "name": "超写实 3D",
+            "coverUrl": "/assets/covers/style/hyperreal_3d-v2.webp"
+          },
+          {
+            "key": "dark_fantasy_cg",
+            "name": "暗调奇幻 CG",
+            "coverUrl": "/assets/covers/style/dark_fantasy_cg-v2.webp"
+          },
+          {
+            "key": "eastern_xuanhuan_3d",
+            "name": "东方玄幻 3D",
+            "coverUrl": "/assets/covers/style/eastern_xuanhuan_3d-v2.webp"
+          },
+          {
+            "key": "classic_cn_animation",
+            "name": "经典国产美术",
+            "coverUrl": "/assets/covers/style/classic_cn_animation-v2.webp"
+          },
+          {
+            "key": "guofeng_mural",
+            "name": "国风壁画",
+            "coverUrl": "/assets/covers/style/guofeng_mural-v2.webp"
+          }
+        ]
+      }
+    ],
+    "episodes": {
+      "name": "集数",
+      "min": 1,
+      "max": 100,
+      "step": 1,
+      "default": 20
+    },
+    "structure": {
+      "name": "剧本结构",
+      "options": [
+        {
+          "key": "three_act",
+          "name": "三幕式"
+        },
+        {
+          "key": "five_act",
+          "name": "五幕式"
+        },
+        {
+          "key": "hero_journey",
+          "name": "英雄旅程"
+        },
+        {
+          "key": "parallel",
+          "name": "平行结构"
+        },
+        {
+          "key": "interwoven",
+          "name": "交叉结构"
+        },
+        {
+          "key": "nonlinear",
+          "name": "非线性结构"
+        },
+        {
+          "key": "circular",
+          "name": "环形结构"
+        },
+        {
+          "key": "episodic",
+          "name": "单元结构"
+        }
+      ]
+    },
+    "hotPresets": [
+      {
+        "key": "xianxia_rise",
+        "name": "玄幻修仙逆袭",
+        "genreKey": "fantasy_xianxia",
+        "fields": {
+          "audience": [
+            "male"
+          ],
+          "characters": [
+            "cultivator",
+            "genius"
+          ],
+          "era": [
+            "alt_world"
+          ],
+          "highlights": [
+            "artifact_cheat",
+            "collect_upgrade",
+            "hidden_tiger"
+          ],
+          "visualStyle": [
+            "eastern_xuanhuan_3d"
+          ]
+        },
+        "episodes": 90,
+        "prompt": "想一个修仙故事，冲突要狠，中间得有反转。"
+      },
+      {
+        "key": "workplace_growth",
+        "name": "现实职场成长",
+        "genreKey": "urban_reality",
+        "fusionGenreKey": "workplace_industry",
+        "fields": {
+          "audience": [
+            "female"
+          ],
+          "characters": [
+            "office_worker",
+            "imperfect_growth"
+          ],
+          "era": [
+            "modern"
+          ],
+          "highlights": [
+            "industry_insider",
+            "real_growth"
+          ],
+          "visualStyle": [
+            "urban_realism"
+          ]
+        },
+        "episodes": 15,
+        "prompt": "我想拍一部职场现实短剧，帮我理几个能写的方向。"
+      },
+      {
+        "key": "apocalypse_base",
+        "name": "末世生存基建",
+        "genreKey": "apocalypse_scifi",
+        "fields": {
+          "audience": [
+            "male"
+          ],
+          "characters": [
+            "underdog",
+            "professional"
+          ],
+          "era": [
+            "apocalypse"
+          ],
+          "highlights": [
+            "base_survival",
+            "pro_dominance"
+          ],
+          "visualStyle": [
+            "industrial_texture"
+          ]
+        },
+        "episodes": 70,
+        "prompt": "末世里有人不抢物资、专心搞建设，帮我想想这能写出什么故事。"
+      },
+      {
+        "key": "heritage_guochao",
+        "name": "非遗国潮视觉",
+        "genreKey": "culture_heritage",
+        "fields": {
+          "audience": [
+            "general"
+          ],
+          "characters": [
+            "underdog",
+            "professional"
+          ],
+          "era": [
+            "alt_world",
+            "ancient"
+          ],
+          "highlights": [
+            "culture_reuse",
+            "style_mashup",
+            "visual_spectacle"
+          ],
+          "visualStyle": [
+            "guofeng_mural"
+          ]
+        },
+        "episodes": 1,
+        "prompt": "拿剪纸这门非遗做一个故事：画面要够炫，主线要能打动人，适合在社交平台上传开。"
+      },
+      {
+        "key": "ancient_sweet",
+        "name": "古代女频甜宠",
+        "genreKey": "costume_romance",
+        "fields": {
+          "audience": [
+            "female"
+          ],
+          "characters": [
+            "prince",
+            "young_lady",
+            "schemer"
+          ],
+          "era": [
+            "ancient"
+          ],
+          "highlights": [
+            "marriage_first",
+            "hidden_boss",
+            "mutual_redemption"
+          ],
+          "visualStyle": [
+            "softlight_costume_romance"
+          ]
+        },
+        "episodes": 70,
+        "prompt": "就按这个设定，帮我写一部剧本。"
+      },
+      {
+        "key": "rule_horror",
+        "name": "规则怪谈悬疑",
+        "genreKey": "horror_tale",
+        "fields": {
+          "audience": [
+            "general"
+          ],
+          "characters": [
+            "underdog"
+          ],
+          "era": [
+            "modern"
+          ],
+          "highlights": [
+            "rule_taboo",
+            "unit_mystery"
+          ],
+          "visualStyle": [
+            "dark_horror"
+          ]
+        },
+        "episodes": 35,
+        "prompt": "照我的设定先发散一下，给我四个剧本方向。"
+      },
+      {
+        "key": "rebirth_revenge_drama",
+        "name": "重生复仇爽剧",
+        "genreKey": "family_ethics",
+        "fields": {
+          "audience": [
+            "female"
+          ],
+          "characters": [
+            "strong_heroine",
+            "black_lotus"
+          ],
+          "era": [
+            "modern"
+          ],
+          "highlights": [
+            "rebirth_revenge",
+            "real_fake_heiress"
+          ],
+          "visualStyle": [
+            "urban_realism"
+          ]
+        },
+        "episodes": 70,
+        "prompt": "写一部重生复仇的爽剧，节奏要快，反转要多。"
+      },
+      {
+        "key": "sect_darling_daily",
+        "name": "仙门团宠日常",
+        "genreKey": "fantasy_xianxia",
+        "fusionGenreKey": "costume_romance",
+        "fields": {
+          "audience": [
+            "female"
+          ],
+          "characters": [
+            "underdog",
+            "lucky_baby"
+          ],
+          "era": [
+            "alt_world"
+          ],
+          "highlights": [
+            "group_pet",
+            "collect_upgrade"
+          ],
+          "visualStyle": [
+            "guofeng_3d"
+          ]
+        },
+        "episodes": 70,
+        "prompt": "做一部仙门团宠剧本：先定故事大纲和主角团，别走老套路，切入点要新。"
+      }
+    ]
+  }
+}

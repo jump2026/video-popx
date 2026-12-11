@@ -1,0 +1,10 @@
+export const CHANNEL_FIELDS:Record<string,string[]>;
+export function channelCurve(o:any,channel:string):{curve:string;bezier?:number[]};
+export function evaluateTimeline(o:any,time:number):any;
+export function writeChannelKey(o:any,snapshot:any,channel?:string):void;
+export function moveChannelKey(o:any,index:number,channel:string|undefined,time:number):void;
+export function removeChannelKey(o:any,index:number,channel?:string):void;
+export const SPEED_CURVES:Record<string,number[]>;
+export function segmentCurve(o:any,channel:string,start:number,end:number):any;
+export function segmentEase(c:any,x:number):number;
+export function warpSegmentTime(o:any,channel:string,t:number):number;

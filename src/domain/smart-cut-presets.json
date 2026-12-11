@@ -1,0 +1,128 @@
+{
+  "explainerVideo": {
+    "prompt": "用这段声音当旁白，做一条讲解视频，讲讲神经网络是怎么一步步发展起来的",
+    "materials": [
+      {
+        "slotKey": "audio",
+        "nodeType": "audio",
+        "file": "explainerVideo-0.mp3",
+        "sha256": "dea96d709e202395bc23d38ff24645fcc3b2e59458281d825f0a5b088a0d5e96",
+        "bytes": 138947
+      }
+    ]
+  },
+  "batchAd": {
+    "prompt": "照着这条参考视频的节奏和镜头走法，拿我的产品图做一组同款广告",
+    "materials": [
+      {
+        "slotKey": "refVideo",
+        "nodeType": "video",
+        "width": 400,
+        "height": 700,
+        "file": "batchAd-0-preview.mp4",
+        "sha256": "281958bb3ed5192abe0e2ff5bccfd5fb5f7640ca632f5f8f0ac5ac97ac815980",
+        "bytes": 216389
+      },
+      {
+        "slotKey": "productImage",
+        "nodeType": "image",
+        "width": 1024,
+        "height": 1024,
+        "file": "batchAd-1.jpg",
+        "sha256": "a53557faf9cd111489a50c9e7ffe101bb3a648737f2c738b1d49215ab57c84c6",
+        "bytes": 31177
+      }
+    ]
+  },
+  "talkingHeadVideo": {
+    "prompt": "把这几段口播里的停顿、口头禅和说重了的地方剪掉，接成一条顺的完整口播",
+    "materials": [
+      {
+        "slotKey": "video",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "talkingHeadVideo-0-preview.mp4",
+        "sha256": "a10f32ba5bfb4ac40d88977118e561965c651cefeac10947256a545c886a9dfa",
+        "bytes": 174554
+      },
+      {
+        "slotKey": "video",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "talkingHeadVideo-1-preview.mp4",
+        "sha256": "0af7ee705d11b17c8c58208db3fc641c6d5c183c7aefcf68f218796c924ee1b3",
+        "bytes": 173022
+      },
+      {
+        "slotKey": "video",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "talkingHeadVideo-2-preview.mp4",
+        "sha256": "284c9b7a9e270d79d4d20f435391ee43b13a24b0ef645acb7242699833f5be45",
+        "bytes": 163361
+      },
+      {
+        "slotKey": "video",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "talkingHeadVideo-3-preview.mp4",
+        "sha256": "8f17a20a893aaba218550cefa3bc968b293b99b5ec252b99b4a4ca5caffd054c",
+        "bytes": 177554
+      }
+    ]
+  },
+  "smartMixCut": {
+    "prompt": "把这些素材剪成一条跟着节拍走的快剪，产品镜头多给一些",
+    "materials": [
+      {
+        "slotKey": "generatedVideo",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "smartMixCut-0-preview.mp4",
+        "sha256": "c19282914e693de11fb98c91d34f56d3089f2c2cfbc172f6d1dcb136f8fa8c7f",
+        "bytes": 16190
+      },
+      {
+        "slotKey": "generatedVideo",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "smartMixCut-1-preview.mp4",
+        "sha256": "7ce9cea1ce447464a6f667d185794a769cdb0250410de61ac234118c8c04149d",
+        "bytes": 30726
+      },
+      {
+        "slotKey": "generatedVideo",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "smartMixCut-2-preview.mp4",
+        "sha256": "692a9f4051cf6627380f4ef33aff90335f88e5e8d8e13337d6d15cd61a3e7360",
+        "bytes": 50758
+      },
+      {
+        "slotKey": "generatedVideo",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "smartMixCut-3-preview.mp4",
+        "sha256": "1456a52dc69c31b8d6824ef1a21f513cc2dfd888731eebaa0ba616a43e6b1b23",
+        "bytes": 41713
+      },
+      {
+        "slotKey": "generatedVideo",
+        "nodeType": "video",
+        "width": 400,
+        "height": 228,
+        "file": "smartMixCut-4-preview.mp4",
+        "sha256": "9d0f8649b22dba8476ccc30348d3834c7f716becca6185f375be8d74cc322550",
+        "bytes": 46644
+      }
+    ]
+  }
+}

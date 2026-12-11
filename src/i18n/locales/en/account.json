@@ -1,0 +1,22 @@
+{
+  "admin": "Administration",
+  "account": "Account {{name}}",
+  "owner": "Owner",
+  "member": "Member",
+  "editNickname": "Edit nickname",
+  "nicknameTitle": "Choose how your name appears in TV Show and administration",
+  "theme": "Theme",
+  "themeTitle": "Switch between dark and light themes. Saved on this device.",
+  "logout": "Sign out",
+  "switchLanguage": "Choose a language",
+  "switchFailed": "Could not change language. Please try again.",
+  "nickname": "Nickname",
+  "nicknameHint": "Your nickname appears in TV Show and administration. Up to 20 characters; leave blank to use your account name “{{account}}”.",
+  "saving": "Saving…",
+  "unsaved": "Save your changes before switching languages",
+  "localTaskRunning": "A task is running in this browser. Wait for it to finish before changing language.",
+  "unsentDraft": "You have an unsent message or attachments. Send or clear them before changing language.",
+  "saveFailed": "Your changes could not be saved. Resolve the save error before changing language.",
+  "savePending": "Changes are still saving. Wait before changing language.",
+  "closeEditorFirst": "Save and close the director, timeline, or audio editor before changing language."
+}

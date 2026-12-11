@@ -1,0 +1,224 @@
+{
+  "objects": [
+    {
+      "id": "bc13d8ef-f0d6-450f-989e-5eb72a36b05b",
+      "kind": "camera",
+      "name": "主相机",
+      "position": [
+        0,
+        2,
+        8
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        1
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#888888",
+      "target": [
+        0,
+        1.5,
+        0
+      ],
+      "fov": 60
+    },
+    {
+      "id": "7d21f417-2e29-47df-9792-120b0a7f97ab",
+      "kind": "prop",
+      "name": "地面",
+      "position": [
+        0,
+        -0.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        20,
+        0.2,
+        20
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#7cb342",
+      "shape": "立方体"
+    },
+    {
+      "id": "65f27cab-f9e6-4276-b71b-560083437ddf",
+      "kind": "prop",
+      "name": "房屋墙体",
+      "position": [
+        0,
+        1.5,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        5,
+        3,
+        4
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#f5f0e1",
+      "shape": "立方体"
+    },
+    {
+      "id": "34aa1ebd-a72c-48c9-be3a-8e621721d231",
+      "kind": "prop",
+      "name": "屋顶",
+      "position": [
+        0,
+        3.1,
+        0
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        5.4,
+        0.2,
+        4.4
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#8d6e63",
+      "shape": "立方体"
+    },
+    {
+      "id": "c0cfc71e-9e1a-4ce8-8e5a-5442e92a4ebe",
+      "kind": "prop",
+      "name": "正门",
+      "position": [
+        0,
+        0.9,
+        2.01
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1.8,
+        0.05
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#5d4037",
+      "shape": "立方体"
+    },
+    {
+      "id": "9bd23045-b1b2-4ccf-96f3-043922bc29d0",
+      "kind": "prop",
+      "name": "左窗",
+      "position": [
+        -1.5,
+        1.8,
+        2.01
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        0.05
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#81d4fa",
+      "shape": "立方体"
+    },
+    {
+      "id": "bb298a85-02bf-4a61-b953-861994d84b10",
+      "kind": "prop",
+      "name": "右窗",
+      "position": [
+        1.5,
+        1.8,
+        2.01
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        1,
+        1,
+        0.05
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#81d4fa",
+      "shape": "立方体"
+    },
+    {
+      "id": "a98f636c-83d5-4ace-91e1-a353715f6452",
+      "kind": "prop",
+      "name": "烟囱",
+      "position": [
+        1.8,
+        3.7,
+        -0.5
+      ],
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.3,
+        1,
+        0.3
+      ],
+      "keys": [],
+      "joints": {},
+      "visible": true,
+      "locked": false,
+      "color": "#757575",
+      "shape": "圆柱体"
+    }
+  ],
+  "environment": {
+    "ground": true,
+    "grid": true,
+    "sky": "#060608"
+  },
+  "duration": 10,
+  "ratio": "16:9"
+}

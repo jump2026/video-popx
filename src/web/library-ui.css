@@ -1,0 +1,144 @@
+/* 资源库网格（library-ui.js），首页 /library 和画布「角色库 › 公共角色」共用。
+   类名一律 pl- 打头：page.ts / canvas.ts 里有一批裸类名的全局规则（.on .tabs .bd …），撞上会漏属性进来（CLAUDE.md 那条坑）。
+   颜色走色板令牌（--cXXXXXX），白天主题自动翻；压在图上的勾选框 / 角标、预览的黑底不翻（theme.ts 那两条「不跟着翻」）。
+   尺寸照现有素材库弹窗（canvas.ts #mediaLib）：勾选框 18 方 r6、底部操作条 640×50 r14、按钮 32 高 r8。 */
+.pl{position:relative;display:flex;flex-direction:column;min-height:0;outline:0;color:var(--cf7f7f7)}
+.pl[data-mode=canvas]{height:100%}
+/* 整页至少撑满一屏（减顶栏 50）：结果只有一两行时，吸底的操作条也落在视口底边，不浮在半屏 */
+.pl[data-mode=page]{min-height:calc(100vh - 50px)}
+.pl button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:pointer}
+.pl button:disabled{opacity:.35;cursor:default}
+.pl-sp{flex:1}
+
+.pl-bar{flex:none;display:flex;align-items:center;gap:10px;padding:12px 16px}
+.pl[data-mode=page] .pl-bar{position:sticky;top:50px;z-index:6;padding:16px 0 14px;background:var(--bg)}
+.pl-q{display:flex;align-items:center;gap:8px;width:min(420px,100%);height:36px;padding:0 6px 0 12px;box-sizing:border-box;
+  border-radius:10px;background:var(--cffffff1a);color:var(--c919191);border:1px solid transparent;
+  transition:border-color .15s cubic-bezier(.4,0,.2,1)}
+.pl-q:focus-within{border-color:var(--cffffff4d)}
+.pl-q>svg{flex:none;width:16px;height:16px}
+.pl-q input{flex:1;min-width:0;height:24px;border:0;outline:0;background:none;color:var(--cf7f7f7);font:14px/24px inherit}
+.pl-q input::placeholder{color:var(--c919191)}
+.pl-q input::-webkit-search-cancel-button{display:none}
+.pl-qx{display:none !important;flex:none;width:24px;height:24px;align-items:center;justify-content:center;border-radius:6px;color:var(--c919191)}
+.pl-qx:hover{background:var(--cffffff14);color:var(--cf7f7f7)}
+.pl-qx svg{width:14px;height:14px}
+.pl-has-q .pl-qx{display:flex !important}
+.pl-n{font-size:13px;color:var(--c919191);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-all{height:32px;padding:0 12px !important;border-radius:8px;font-size:13px;white-space:nowrap;
+  transition:background-color .15s cubic-bezier(.4,0,.2,1)}
+.pl-all:hover:not(:disabled){background:var(--cffffff1a) !important}
+
+/* 网格：格子跟着宽度分列，图固定 16:9（这批全是 2048×1152 / 2560×1440 的设定板） */
+.pl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:18px 14px;align-content:start}
+.pl[data-mode=canvas] .pl-grid{flex:1;min-height:0;overflow-y:auto;padding:4px 16px 96px;overscroll-behavior:contain}
+.pl[data-mode=page] .pl-grid{flex:1 0 auto;padding:4px 0 120px}
+/* 屏外的格子不画（content-visibility），几千张也只排版不绘制；固有尺寸给个近似值，滚动条才不跳 */
+.pl-card{min-width:0;cursor:pointer;user-select:none;-webkit-user-select:none;
+  content-visibility:auto;contain-intrinsic-size:auto 200px auto 160px}
+.pl-pic{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;
+  background:var(--c2e2e2e) center/cover no-repeat}
+.pl-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;
+  transition:opacity .12s cubic-bezier(.4,0,.2,1)}
+.pl-ld .pl-pic img{opacity:1}
+.pl-now .pl-pic img{transition:none}
+/* 选中圈压在图上面（内阴影画在背景层，会被 img 盖住，所以单独一层） */
+.pl-pic::after{content:'';position:absolute;inset:0;z-index:1;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 0 0 0 transparent;transition:box-shadow .15s cubic-bezier(.4,0,.2,1)}
+.pl-card.pl-on .pl-pic::after{box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #00000059}
+.pl-ck{position:absolute;z-index:2;top:8px;right:8px;display:none !important;width:18px;height:18px;box-sizing:border-box;
+  align-items:center;justify-content:center;border-radius:6px;border:1.5px solid #ffffffb3 !important;background:#00000059 !important;color:transparent !important}
+.pl-ck svg{width:12px;height:12px}
+.pl-card:hover .pl-ck,.pl-picking .pl-ck{display:flex !important}
+.pl-card.pl-on .pl-ck{border-color:#fff !important;background:#fff !important;color:#171717 !important}
+.pl-tag{position:absolute;z-index:2;left:8px;bottom:8px;display:none;height:20px;padding:0 6px;border-radius:6px;
+  background:#000000a6;color:#fff;font-size:11px;line-height:20px}
+.pl-has .pl-tag{display:block}
+.pl-nm{margin-top:8px;padding:0 2px;font-size:13px;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-wk{display:block;max-width:100%;padding:0 2px !important;font-size:12px !important;line-height:18px;text-align:left;
+  color:var(--c919191) !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  transition:color .15s cubic-bezier(.4,0,.2,1)}
+.pl-wk:hover{color:var(--cf7f7f7) !important}
+/* 中了哪几个字：拼音、同音中的也标，不然看不懂为什么搜「亚斯娜」出来「亚丝娜」 */
+.pl mark{background:none;color:var(--c09caf5);font-weight:600}
+
+.pl-tip{display:none;position:absolute;left:0;right:0;top:160px;text-align:center;font-size:13px;color:var(--c919191)}
+.pl[data-mode=canvas] .pl-tip{top:120px}
+.pl-tip.pl-on{display:block}
+
+/* 勾了就浮出来的操作条 */
+.pl-sel{display:none;align-items:center;gap:8px;width:min(640px,calc(100% - 32px));height:50px;box-sizing:border-box;padding:0 9px;
+  border-radius:14px;background:var(--c262626);border:1px solid var(--c363636);box-shadow:0 8px 32px #00000040;z-index:4}
+.pl-sel.pl-on{display:flex}
+.pl[data-mode=canvas] .pl-sel{position:absolute;left:50%;bottom:17px;transform:translateX(-50%)}
+.pl[data-mode=page] .pl-sel{position:sticky;bottom:24px;margin:-74px auto 24px}
+.pl-cnt{font-size:13px;white-space:nowrap}
+.pl-cnt b{font-weight:600;font-variant-numeric:tabular-nums}
+.pl-acts,.pl-pacts{display:flex;align-items:center;gap:6px}
+.pl-btn{display:inline-flex;align-items:center;gap:4px;height:32px;padding:0 12px !important;border-radius:8px;
+  background:var(--cffffff1a) !important;font-size:13px;white-space:nowrap;
+  transition:background-color .15s cubic-bezier(.4,0,.2,1),color .15s cubic-bezier(.4,0,.2,1)}
+.pl-btn:hover{background:var(--cffffff26) !important}
+.pl-btn svg{width:12px;height:12px}
+.pl-pri{background:var(--cf7f7f7) !important;color:var(--c171717) !important}
+.pl-pri:hover{background:var(--ce5e5e5) !important}
+.pl-ic{display:flex;align-items:center;justify-content:center;flex:none;width:28px;height:28px;border-radius:8px;color:var(--c919191) !important;
+  transition:background-color .15s cubic-bezier(.4,0,.2,1),color .15s cubic-bezier(.4,0,.2,1)}
+.pl-ic:hover{background:var(--cffffff14) !important;color:var(--cf7f7f7) !important}
+.pl-ic svg{width:16px;height:16px}
+
+.pl-menu{position:absolute;z-index:8;display:flex;flex-direction:column;gap:2px;min-width:180px;max-width:280px;max-height:320px;overflow-y:auto;
+  box-sizing:border-box;padding:4px;border-radius:12px;background:var(--c1e1e1ef2);border:1px solid var(--cffffff1f);box-shadow:0 8px 24px #00000059;
+  animation:plFade .15s cubic-bezier(0,0,.2,1)}
+/* 整页模式按视口摆，层级要压过预览（900）：预览里也有「加入项目 ▾」 */
+.pl[data-mode=page] .pl-menu{position:fixed;z-index:950}
+.pl-menu button{height:32px;flex:none;padding:0 12px !important;border-radius:8px;text-align:left;font-size:13px;color:var(--cffffffe6) !important;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:background-color .2s cubic-bezier(.4,0,.2,1)}
+.pl-menu button:hover{background:var(--cffffff14) !important}
+.pl-mt{margin:0;padding:8px 12px;font-size:12px;color:var(--c919191)}
+@keyframes plFade{from{opacity:0}to{opacity:1}}
+
+/* 大图预览。底一律是黑的（看图的地方两套主题都衬黑），所以这一块的颜色写死、不走令牌 */
+.pl-pv{display:none;flex-direction:column;background:#0a0a0a;color:#f7f7f7;z-index:5;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+.pl[data-mode=canvas] .pl-pv{position:absolute;inset:0}
+.pl[data-mode=page] .pl-pv{position:fixed;inset:0;z-index:900}
+.pl-pv.pl-on{display:flex;animation:plFade .15s cubic-bezier(0,0,.2,1)}
+.pl-stage{position:relative;flex:1;min-height:0;margin:20px 72px 12px;overflow:hidden;
+  background:center/contain no-repeat}
+.pl-big{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;cursor:zoom-in;
+  transition:opacity .15s cubic-bezier(.4,0,.2,1),transform .2s cubic-bezier(.4,0,.2,1)}
+.pl-big.pl-ld{opacity:1}
+.pl-zoom .pl-big{transform:scale(2.2);cursor:zoom-out}
+.pl-nav{position:absolute;top:calc(50% - 32px);width:40px;height:40px;display:flex;align-items:center;justify-content:center;
+  border-radius:9999px;background:#ffffff1a !important;color:#fff !important;transition:background-color .15s cubic-bezier(.4,0,.2,1)}
+.pl-nav:hover:not(:disabled){background:#ffffff33 !important}
+.pl-nav:disabled{opacity:0 !important;pointer-events:none}
+.pl-nav svg{width:18px;height:18px}
+.pl-prev{left:16px}
+.pl-next{right:16px}
+.pl-pbar{flex:none;display:flex;align-items:center;gap:10px;height:64px;padding:0 16px 0 24px;border-top:1px solid #ffffff14}
+.pl-pt{display:flex;align-items:baseline;gap:10px;min-width:0}
+.pl-pt b{font-size:16px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl-pt .pl-wk{font-size:13px !important;color:#ffffff99 !important}
+.pl-pt .pl-wk:hover{color:#fff !important}
+.pl-pi{font-size:12px;color:#ffffff80;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pl-pv .pl-btn{background:#ffffff1f !important;color:#f7f7f7 !important}
+.pl-pv .pl-btn:hover{background:#ffffff33 !important}
+.pl-pv .pl-pri{background:#f7f7f7 !important;color:#171717 !important}
+.pl-pv .pl-pri:hover{background:#e5e5e5 !important}
+.pl-pv .pl-pck.pl-on{background:#ffffff40 !important}
+.pl-pv .pl-ic{color:#ffffffb3 !important}
+.pl-pv .pl-ic:hover{background:#ffffff1f !important;color:#fff !important}
+.pl-pv mark{color:#09caf5}
+
+@media (max-width:640px){
+  .pl-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px 10px}
+  .pl-q{width:auto;flex:1}
+  .pl-stage{margin:12px 8px 8px}
+  .pl-nav{display:none !important}
+  .pl-pbar{flex-wrap:wrap;height:auto;padding:10px 12px;gap:8px}
+  .pl-pi{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .pl *,.pl-pv{transition:none !important;animation:none !important}
+}

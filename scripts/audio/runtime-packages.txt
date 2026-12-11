@@ -1,0 +1,4 @@
+# Optional child-process dependencies, not an independently deployed Python service.
+audio-separator[cpu]==0.30.2
+torch==2.8.0+cpu
+torchvision==0.23.0+cpu

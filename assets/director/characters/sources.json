@@ -1,0 +1,34 @@
+{
+  "male": {
+    "sha256": "37753af2502861dc91ce38b893276e27e425ee367e56f22e2e27e84a90523dec",
+    "bytes": 2106516
+  },
+  "female": {
+    "sha256": "6409cc9bcfe0fa2087c79965399c7f5e5de4e875a84e0c7d77b2e87203423a18",
+    "bytes": 2606908
+  },
+  "muscular": {
+    "sha256": "b10bf1a4073810068e4527edf649c6a5ad050c0abb6e25d96fc1d49b624fcfe5",
+    "bytes": 2041480
+  },
+  "slim": {
+    "sha256": "9c91e26976353fd1a09c1c2d13ab28ac9baa71e201973bcf12e2b775b699a835",
+    "bytes": 2090544
+  },
+  "teen": {
+    "sha256": "98e8813b3dfd01f66bbb84e76a462e4c154c5d5d897b064eaa63e0cbce82ce9b",
+    "bytes": 2114088
+  },
+  "child": {
+    "sha256": "0c7cc54817ab42e26f9f80f0aa64091ea3805cdb6f6bf9c5b9ae5c2634c0ee73",
+    "bytes": 2086120
+  },
+  "broad": {
+    "sha256": "92f445cc9b983cecdcf0aedf85837753597a8183189b8f0a96c3aa2655dec094",
+    "bytes": 2013920
+  },
+  "chibi": {
+    "sha256": "6d71502f00dd39a825070a7fcff9ec7d41a4d7e58fb645e09e8545a46a9220e4",
+    "bytes": 2087468
+  }
+}

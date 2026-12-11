@@ -1,0 +1,16 @@
+tripo-cli（Tripo 3D 官方命令行工具，VAST 出品）在 npm 上以 MIT 许可证发布：
+  来源    https://www.npmjs.com/package/tripo-cli （仓库 https://github.com/vast-enterprise/Tripo-API-CLI）
+  版本    0.7.3，取于 2026-10-27
+  许可    package.json 的 "license": "MIT"、README 末尾「## License / MIT」。
+          包里没有附 LICENSE 原文、仓库当天拉不到，本目录的 LICENSE 是标准 MIT 文本，版权人按包的发布方写（VAST / Tripo）。
+
+PopxTV 用了它的这几样，**都改写过**（MIT 允许修改，这里标明出处）：
+  · 场景决策表 dist/knowledge/scenarios.js（七档场景的模型、面数、贴图、流水线、交付格式和中文要点）
+      → src/domain/model3d.ts 的 MODEL3D_PURPOSES：数据照搬，字段改成我们卡的参数名，多了一档「导演台」（我们自己的）。
+        两处有意偏离：「端游」「角色动画」加了面数上限（10 万 / 5 万，取 Tripo API 文档的游戏资产推荐区间）——
+        他们这两档不设面数，2026-10-27 实测角色动画自适应出了 147 万面、单个文件 57–61 MB；
+        角色交给 Unity / Unreal 时转 FBX 默认按 1.8 米缩放（不开真实尺寸时 Tripo 把模型归一成 1 米高）。
+  · 技能包 skill/SKILL.md、skill/examples/*.md、skill/common-errors.md 里的做法和避坑
+      → src/domain/omni-skills/3d-asset/SKILL.md：改写成我们画布和工具的说法（他们是命令行），
+        加了我们自己的验收图、输入图检查、画布上的卡怎么连。
+没有拷贝它的代码。

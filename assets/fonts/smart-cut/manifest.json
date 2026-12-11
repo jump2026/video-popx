@@ -1,0 +1,37 @@
+[
+  {
+    "family": "Source Han Sans CN",
+    "file": "SourceHanSansCN-Regular.otf",
+    "sourceSha256": "e2bc8a2e7f37474b774fff8db758681ece40bb6947a90d571bce9dd60671a8e4",
+    "shippedSha256": "1481adc02b4680f6a5084236cb018d32261370908c1d2234ad9d1198da5193ed",
+    "webSha256": "47051718d2f4103bccb800b107139109d100f4f4285bd395689f48ccdb25ee5d"
+  },
+  {
+    "family": "Noto Sans SC",
+    "file": "NotoSansSC.ttf",
+    "sourceSha256": "a3041811a78c361b1de50f953c805e0244951c21c5bd412f7232ef0d899af0da",
+    "shippedSha256": "2cc1486786423344ff723acffc89c19a15d1cdc89e82daddaa590b1d5ad9fd46",
+    "webSha256": "99d1a65004773a806c92b127b175e2ac72032dab171e83d75667da8d0f4388d7"
+  },
+  {
+    "family": "Noto Serif SC",
+    "file": "NotoSerifSC.ttf",
+    "sourceSha256": "050080d9255a86808f2945bffac582b31ef32bc36411ce29563b4961670c66f9",
+    "shippedSha256": "5bd00f2c1d4573a1d3916f2d67b0fe41a9ca68fb67f68e9f815cdd93f3068d51",
+    "webSha256": "086225c08cf5d39a751d1d6c8d7479616df7437ba621be0f728d5304f2876668"
+  },
+  {
+    "family": "Roboto",
+    "file": "Roboto.ttf",
+    "sourceSha256": "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+    "shippedSha256": "50288978499e597a503ac698b09a9254feefeec0d5fc116f88ba905ab5cfa576",
+    "webSha256": "842623a08361cda6e93526ea785c60114ac004ca61d901212e30e6cf9f128ff2"
+  },
+  {
+    "family": "Inter",
+    "file": "Inter.ttf",
+    "sourceSha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+    "shippedSha256": "4f1703aa942188663fa6427e8bb41e56f65d38a378a671bb9df80c27990fa9ac",
+    "webSha256": "65998d0b3e93aff7df90c692f37e250e720e3d918788534f96b59257d3c44866"
+  }
+]

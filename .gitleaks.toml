@@ -1,0 +1,19 @@
+# gitleaks 配置：默认规则 + 下面几处已逐条核实的误报。
+# 新增条目前先确认它真不是密钥，并写明是什么。不要按目录整片放行。
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "已核实的误报（2026-10-26 全历史扫描）"
+regexTarget = "line"
+regexes = [
+  # scripts/check-qr.ts：测试用的假支付链接 token
+  '''checkout/55602707955781\?token=3a0fb1c2d3e4f5a6b7c8d9e0''',
+  # scripts/check-standalone.ts：测试里塞给环境变量的假 key
+  '''POPX_GENERATION_API_KEY: 'env-key-0123456789'''',
+  # music-driven-product-ad/scripts/midi_to_key_events.py：键盘布局字符串
+  '''WHITE_KEYS = '1234567890qwertyuiopasdfghjklzxcvbnm'''',
+  # src/web/director-client.js：变量声明，值是空串
+  '''groundAssetKey=groundPoseKey=''''',
+]

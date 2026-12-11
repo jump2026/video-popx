@@ -1,0 +1,17 @@
+本目录的文件按 MIT License 使用（见同目录 LICENSE：Copyright (c) 2026 lixiaoxiao9888-create (老李)）。
+
+来源是「抖音/红果爆款短剧工业化编剧超级系统 Short-Drama Factory」v4.9.1（作者漫剧老李），从仓库里原样拷了一部分：
+  来源    https://github.com/lixiaoxiao9888-create/short-drama-factory
+  提交    33d9988f5b9d83963cf1010b49f321fc09ea5a22（2026-10-24 13:01 +08:00）
+  取于    2026-10-24
+  内容    SKILL.md、references/ 18 份、templates/ 2 份、examples/ 2 份（全部 .md）、LICENSE
+          没拷：scripts/validate_episode.py 和 validate_series.py（机检脚本）、README.md、CHANGELOG.md、
+          .sosoclaw-market.json、assets/ 里的横幅和赞助商图片。
+
+本目录里的文件没有改过。PopxTV 使用时做的修改（src/domain/oss-skills.ts）：
+  · 正文前面加了一段「PopxTV 适配说明」，说明在 PopxTV 里怎样执行；那一段标明了不是原文，原文跟在分隔线后面，没有改动。
+  · 超过 PopxTV 单份文件上限（20000 字）的文件按二级标题切开（装载时切，磁盘上不切）；这一版没有超过上限的文件。
+  · 界面上的名字以「漫剧老李 · 」开头，署名「漫剧老李」，角标「开源」。
+  · 封面（assets/covers/skills/oss-short-drama-factory-v1.webp）是把上游 assets/banner-v4.9.svg 原样渲染、居中放到 16:9 底上。
+
+上游没有写明吸收了第三方材料（2026-10-24 在 SKILL.md、references/、templates/、examples/ 里查过「吸收自 / 融合来源 / 源自」等字样，没有）。

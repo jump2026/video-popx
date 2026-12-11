@@ -1,0 +1,25 @@
+本目录的文件按 MIT License 使用（见同目录 LICENSE：Copyright (c) 2026 Short-Drama Director Suite contributors）。
+
+来源是「漫剧老李 AIGC 创作全流程 Skill」V7.4.26 多技能套装版，从仓库里原样拷了一部分：
+  来源    https://github.com/lixiaoxiao9888-create/manju-laoli-skill
+  提交    6f16955c57053d77ea0ffbdbbf3a7985a3e0080a（仓库 2026-10-21 02:06 UTC 推送）
+  取于    2026-10-21
+  内容    sd-combat-engine/（打戏分镜子技能，SKILL.md + references/ 15 份）
+          sd-xuanhuan-engine/（玄幻仙侠打戏子技能，SKILL.md + references/ 9 份）
+          short-drama-director/references/ 里被上面两个子技能引用的 5 份（model-adapters / h3-adapter /
+          camera-specs-15rules / platform-safety-compliance-guide / segment-splicing）
+          没拷：总控 short-drama-director 的 SKILL.md 和其余文件、另外 10 个子技能、validate_prompt.py 等脚本、README 和赞助商图片。
+
+本目录里的文件没有改过。PopxTV 使用时做的修改（src/domain/oss-skills.ts）：
+  · 正文前面加了一段「PopxTV 适配说明」，说明在 PopxTV 里怎样执行；那一段标明了不是原文，原文跟在分隔线后面，没有改动。
+  · 超过 PopxTV 单份文件上限（20000 字）的文件，按二级标题切成几份（一节本身超长时在行边界切）：第一份保留原路径，
+    后面的放在同目录、文件名加 .part2 / .part3；除最后一份外，每份末尾加一行注明下一份在哪。切开的是
+    sd-combat-engine/references/combat-iron-laws.md、moves-library.md（各两份）、
+    short-drama-director/references/model-adapters.md（三份）、segment-splicing.md（两份）。磁盘上的文件没切，是装载时切的。
+  · 界面上的名字以「漫剧老李 · 」开头，署名「漫剧老李」，角标「开源」。
+
+上游自己写明吸收了外部材料、而这些材料的许可我们查不到（如实记在这里，没有另行授权）：
+  · sd-combat-engine/references/combat-intensity-guardrails.md、vfx-rendering-mandate.md：「吸收自外部包 huhe-combat-director V2.1」
+  · sd-combat-engine/references/impact-frame-and-banlist.md、sd-xuanhuan-engine/references/epic-battlefield-protocols.md：「吸收自用户提供的玄幻一镜到底参考稿」
+  · sd-combat-engine/references/combat-cheatsheet.md：「融合来源：script-writing-studio 04b」
+  · sd-xuanhuan-engine/SKILL.md：「源自 xuanhuan-combat-director V2.6.0 Ultimate」（同一作者的另一个仓库）

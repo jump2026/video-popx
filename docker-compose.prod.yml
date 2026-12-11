@@ -1,0 +1,77 @@
+services:
+  # PopxTV 应用
+  popxtv:
+    image: popxtv:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: production
+    ports:
+      # 对外只走 nginx（同一网络里用 popxtv:3000 访问）；这里只绑本机，留给运维在宿主机上排查
+      - "127.0.0.1:3000:3000"
+    env_file:
+      - .env.production
+    environment:
+      - NODE_ENV=production
+      - DATA_DIR=/data
+      # 多用户配置不完整时拒绝启动；单用户模式同样需要账号密码。
+      # 只给自己用的单机版请用 docker-compose.yml
+      - POPX_MODE=multi
+    volumes:
+      - popxtv_data:/data
+      - popxtv_runtime_prod:/opt/popxtv-runtime
+    restart: always
+    networks:
+      - popxtv
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 4G
+        reservations:
+          cpus: '1'
+          memory: 2G
+    healthcheck:
+      test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15m
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  # Nginx 反向代理（可选但推荐）
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./ssl:/etc/nginx/ssl:ro
+      - nginx_cache:/var/cache/nginx
+    depends_on:
+      - popxtv
+    restart: always
+    networks:
+      - popxtv
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  popxtv_data:
+    driver: local
+  popxtv_runtime_prod:
+    driver: local
+  nginx_cache:
+    driver: local
+
+networks:
+  popxtv:
+    driver: bridge

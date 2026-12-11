@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "2.0",
+  "generatedAt": "2026-09-28T07:18:56.295Z",
+  "workspace": ".",
+  "engine": {
+    "name": "POPX工坊 部署助手",
+    "version": "0.1.175"
+  },
+  "services": [
+    {
+      "id": "popxtv",
+      "serviceName": "popxtv",
+      "runtime": "node",
+      "workdir": ".",
+      "startCommand": "npm",
+      "args": [
+        "run",
+        "start"
+      ],
+      "port": 3000,
+      "protocol": "tcp",
+      "healthCheck": "/health",
+      "requiredEnv": [],
+      "confidence": 0.86,
+      "infraDependencies": [],
+      "systemPackages": [],
+      "compatibilityRisk": {
+        "score": 0.1,
+        "reasons": []
+      },
+      "evidence": [
+        {
+          "file": "package.json",
+          "line": 1,
+          "reason": "检测到 scripts.start"
+        }
+      ],
+      "runtimeVersion": ">=24",
+      "runtimeSource": "package.json#engines.node",
+      "runtimeLocked": true
+    }
+  ]
+}

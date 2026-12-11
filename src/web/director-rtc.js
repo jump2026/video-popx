@@ -1,0 +1,2 @@
+export async function descriptionReady(peer){if(peer.iceGatheringState==='complete')return;await new Promise(resolve=>{const timer=setTimeout(done,2500);function done(){clearTimeout(timer);peer.removeEventListener('icegatheringstatechange',change);resolve();}function change(){if(peer.iceGatheringState==='complete')done();}peer.addEventListener('icegatheringstatechange',change);});}
+export function makePeer(iceServers=[{urls:'stun:stun.l.google.com:19302'}]){return new RTCPeerConnection({iceServers});}

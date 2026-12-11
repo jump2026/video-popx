@@ -1,0 +1,66 @@
+services:
+  # PopxTV 主服务（单用户：首次创建所有者账号，后续密码登录）
+  popxtv:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: development
+    # 和生产一样经 supervisor 起服务（服务进程只听容器内 127.0.0.1，supervisor 对外）。
+    # --watch-path 盯 src/：改代码 supervisor 连同服务进程一起重启（Windows 宿主机上收不到文件变动，要手动 restart）
+    command: ["node", "--watch-path=src", "src/supervisor.ts"]
+    ports:
+      # 宿主机仅发布到本机；完成首次安装后，局域网可改成 "3000:3000"。
+      - "127.0.0.1:3000:3000"
+    # 可选：.env 环境变量或后台「AI 渠道 / 源站连接」配置服务端凭据
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      - NODE_ENV=development
+      - PORT=3000
+      - DATA_DIR=/data
+    volumes:
+      # 持久化数据（数据库、产物、后台填的 key）
+      - popxtv_data:/data
+      # 用户侧安装缓存，源码镜像不内置 node_modules 或下载型 Skill。
+      - popxtv_runtime_dev:/opt/popxtv-runtime
+      # 开发模式：代码热重载
+      - ./src:/app/src:ro
+      - ./assets:/app/assets:ro
+    restart: unless-stopped
+    networks:
+      - popxtv
+
+  # 本地 LLM（可选）：docker compose --profile ollama up -d
+  # 要让画布助手走它，在 .env 里设 LLM_BASE_URL=http://ollama:11434/v1、LLM_API_KEY=ollama、
+  # LLM_MODEL 和 LLM_AGENTS（例如 Assistant:llama3.1:8b）。注意本地模型的工具调用能力差别很大
+  ollama:
+    image: ollama/ollama:latest
+    profiles: ["ollama"]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    networks:
+      - popxtv
+    # GPU 支持（如果有 NVIDIA GPU）
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+volumes:
+  popxtv_data:
+    driver: local
+  popxtv_runtime_dev:
+    driver: local
+  ollama_data:
+    driver: local
+
+networks:
+  popxtv:
+    driver: bridge

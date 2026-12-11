@@ -1,0 +1,28 @@
+# 依赖更新：每周一提一次 PR。合并前照常过 CI（类型检查 + 冒烟测试 + Docker 构建）。
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      # 类型定义和编译器一起升，省得一堆单独的小 PR
+      dev-tooling:
+        dependency-type: development
+    # onnxruntime-web 钉的是 transformers.js 要的开发版，跟着 transformers 一起手动升
+    ignore:
+      - dependency-name: onnxruntime-web
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday

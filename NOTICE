@@ -1,0 +1,231 @@
+# NOTICE
+
+PopxTV
+Copyright 2026 PopX Team
+
+This product includes software developed by the PopX Team and the open source community.
+PopxTV 本身以 Apache License 2.0 发布，见 [LICENSE](LICENSE)。
+
+下面列出随仓库分发、或经 npm 依赖引入的第三方组件。安装脚本额外下载、不随仓库分发的模型和工具单列在后面。
+
+---
+
+## 一、随仓库分发的第三方组件
+
+### 1. MediaPipe 模型
+- **Copyright**: Google LLC
+- **License**: Apache License 2.0
+- **Source**: https://github.com/google/mediapipe
+- **Usage**: 导演台动作捕捉（姿态、面部、手部识别），在浏览器内推理
+- **Files**: `assets/director/pose_landmarker_lite.task`、`face_landmarker.task`、`hand_landmarker.task`（来源与 SHA-256 见 `assets/director/README.md`）
+
+### 2. ammo.js（Bullet Physics 的 WebAssembly 绑定）
+- **Copyright**: ammo.js contributors
+- **License**: Zlib License
+- **Source**: https://github.com/kripken/ammo.js （提交 0f92865b2f2cff3602ff2cf203101cde0edf2c37）
+- **Usage**: 导演台物理引擎
+- **Files**: `assets/director/physics/`（许可原文见该目录 `LICENSE`）
+- **Modifications**: 已修改。增加了约束限位、电机、软体空气动力学和姿态匹配等绑定，并用现代 Emscripten 重新构建。修改内容完整记录在 `scripts/vendor/ammo-director.patch`，说明见 `assets/director/physics/README.md`
+
+### 3. GaussianSplats3D 与 SPZ 解码
+- **Copyright**: Copyright (c) 2023 Mark Kellogg（GaussianSplats3D，KSPLAT 格式）；Copyright (c) 2025 Niantic Labs、Copyright (c) 2025 Adobe Inc.（SPZ 格式）
+- **License**: MIT License
+- **Source**: https://github.com/mkkellogg/GaussianSplats3D 、https://github.com/nianticlabs/spz
+- **Usage**: 导演台高斯泼溅场景的解码
+- **Files**: `src/web/director-splat-packed.js`、`src/web/director-spz-extensions.js`（文件头保留了原许可文本）
+
+### 4. Inter 字体（界面）
+- **Copyright**: The Inter Project Authors（Rasmus Andersson）
+- **License**: SIL Open Font License 1.1
+- **Source**: https://rsms.me/inter/ ，取自 `@fontsource-variable/inter@5.3.0`
+- **Usage**: Web 界面拉丁字形
+- **Files**: `assets/fonts/Inter-latin-variable.woff2`、`assets/fonts/LICENSE-Inter.txt`
+
+### 5. 字幕字体（智能剪辑）
+- **License**: 均为 SIL Open Font License 1.1
+- **Fonts**:
+  - Inter — https://github.com/google/fonts/tree/main/ofl/inter
+  - Noto Sans SC — https://github.com/google/fonts/tree/main/ofl/notosanssc
+  - Noto Serif SC — https://github.com/google/fonts/tree/main/ofl/notoserifsc
+  - Roboto — https://github.com/google/fonts/tree/main/ofl/roboto
+  - Source Han Sans CN（思源黑体）— https://github.com/adobe-fonts/source-han-sans
+- **Usage**: 剪辑字幕的浏览器预览（WOFF2）与 FFmpeg/libass 烧录（OTF/TTF）
+- **Files**: `assets/fonts/smart-cut/`（各字体的许可原文为同目录 `LICENSE-*.txt`，来源与 SHA-256 见 `manifest.json`）
+- **Modifications**: Noto、Roboto、Inter 的可变字体用 fontTools 固定到 wght=400 后转为 WOFF2。OFL 允许这种修改，字体保留原名（未使用保留字体名的情形见各 LICENSE）
+
+---
+
+## 二、npm 依赖
+
+完整清单见 `package.json` 与 `package-lock.json`。下面列出直接依赖，以及许可证需要特别注意的间接依赖。
+
+### 6. mediabunny
+- **Copyright**: Vanilagy
+- **License**: Mozilla Public License 2.0（MPL-2.0）
+- **Source**: https://github.com/Vanilagy/mediabunny
+- **Usage**: 浏览器内媒体文件读写
+- **Note**: MPL-2.0 是文件级 copyleft：修改了它的源文件就要公开那些文件。PopxTV 通过 npm 原样使用，未修改它的任何文件
+
+### 7. @mediabunny/mp3-encoder 与 LAME
+- **Copyright**: Vanilagy（编码器扩展）；The LAME Project（LAME）
+- **License**: 扩展包本身是 MPL-2.0；内含的 LAME MP3 编码器 WASM 构建是 GNU LGPL
+- **Source**: https://github.com/Vanilagy/mediabunny 、https://lame.sourceforge.io/
+- **Usage**: 浏览器内 MP3 编码
+- **Note**: 原样通过 npm 使用，未修改。LAME 的源代码可从其官方网站获取。MP3 专利情况见 PATENTS.md
+
+### 8. Hugging Face Transformers.js
+- **Copyright**: Hugging Face
+- **License**: Apache License 2.0
+- **Source**: https://github.com/huggingface/transformers.js
+- **Usage**: 语音识别等模型推理（智能剪辑分析在服务端子进程里跑）
+
+### 9. sharp（间接依赖）
+- **Copyright**: Lovell Fuller and contributors
+- **License**: sharp 本身是 Apache License 2.0；平台原生库 `@img/sharp-libvips-*` 是 LGPL-3.0-or-later；`@img/sharp-win32-*`、`@img/sharp-wasm32` 是 Apache-2.0 与 LGPL-3.0-or-later 的组合
+- **Source**: https://github.com/lovell/sharp 、https://github.com/libvips/libvips
+- **Usage**: 由 `@huggingface/transformers` 作为可选依赖引入，PopxTV 代码不直接调用
+- **Note**: libvips 以动态链接的预编译库形式提供，未修改；源代码可从 libvips 官方仓库获取
+
+### 10. ONNX Runtime（Web / Node）
+- **Copyright**: Microsoft Corporation
+- **License**: MIT License
+- **Source**: https://github.com/microsoft/onnxruntime
+- **Usage**: `onnxruntime-web` 用于浏览器内推理（视频深度等）；`onnxruntime-node` 由 Transformers.js 引入，用于服务端 CPU 推理
+
+### 11. Three.js
+- **Copyright**: three.js authors
+- **License**: MIT License
+- **Source**: https://threejs.org/
+- **Usage**: 3D 渲染与导演台场景
+- **Modifications**: 发给浏览器时改写了 `examples/jsm` 里若干加载器的 import 路径（`src/web/director-assets.ts`），逻辑未改
+
+### 12. three-stdlib
+- **Copyright**: pmndrs contributors
+- **License**: MIT License
+- **Source**: https://github.com/pmndrs/three-stdlib
+- **Usage**: MMD 等额外的三维模型加载器与动画工具
+- **Modifications**: 发给浏览器时改写了 import 路径，并删掉 MMDLoader 里两行已废弃的材质参数（`src/web/director-assets.ts`）；`MMDPhysics.js` 的关节约束换成 PMX 语义的实现（`src/web/director-physics-source.ts`）
+
+### 13. mmd-parser
+- **Copyright**: Takahiro（takahirox）
+- **License**: MIT License
+- **Source**: https://github.com/takahirox/mmd-parser
+- **Usage**: PMX / VMD 文件解析（经 three-stdlib 使用）
+
+### 14. 其他直接依赖
+
+| 包 | 许可证 | 用途 |
+|---|---|---|
+| @mediapipe/tasks-vision | Apache-2.0 | 浏览器端 MediaPipe 运行时 |
+| @paper-design/shaders | Apache-2.0 | 界面视觉效果（着色器） |
+| ammojs-typed | MIT | ammo.js 的 TypeScript 类型 |
+| fzstd | MIT | Zstandard 解压（SPZ 场景文件）。发给浏览器时附带原许可文本 |
+| qrcode | MIT | 二维码生成 |
+
+---
+
+## 三、外部工具（需用户自行安装）
+
+### FFmpeg
+- **Copyright**: FFmpeg developers
+- **License**: GNU LGPL 2.1+，启用部分组件时为 GNU GPL
+- **Source**: https://ffmpeg.org/
+- **Usage**: 剪辑、转码、拉片。PopxTV 以独立进程调用 `ffmpeg` / `ffprobe`，不链接其库
+- **Note**: Docker 镜像通过 Debian 软件源安装 FFmpeg，许可以该发行版的构建为准。编解码器可能受专利保护，见 PATENTS.md
+
+---
+
+## 四、安装脚本下载的模型与工具（不随仓库分发）
+
+以下内容只在运行对应安装脚本时下载到本地 `.tools/`，仓库里没有它们的文件。使用者需自行遵守各自的许可。
+
+### Video Depth Anything
+- **Copyright**: DepthAnything team
+- **License**: 代码为 Apache License 2.0；`scripts/depth/setup.sh` 下载的 Small 模型（`video_depth_anything_vits.pth`）为 Apache License 2.0
+- **Source**: https://github.com/DepthAnything/Video-Depth-Anything 、https://huggingface.co/depth-anything/Video-Depth-Anything-Small
+- **Usage**: 视频深度估计
+- **Files**: 许可原文见 `scripts/depth/LICENSE-Video-Depth-Anything`
+- **Note**: 官方的 Base、Large 模型是 **CC-BY-NC-4.0（禁止商业使用）**。安装脚本不下载它们；自行换用这两档模型的使用者需遵守非商业限制
+
+### Whisper Tiny（ONNX）
+- **Copyright**: OpenAI（原模型）；onnx-community（ONNX 转换）
+- **License**: Apache License 2.0
+- **Source**: https://huggingface.co/onnx-community/whisper-tiny
+- **Usage**: 智能剪辑的语音识别。由 `scripts/audio/setup-smart.py` 下载
+
+### audio-separator
+- **Copyright**: Andrew Beveridge and contributors
+- **License**: MIT License
+- **Source**: https://github.com/nomadkaraoke/python-audio-separator
+- **Usage**: 人声 / 伴奏分离。由 `scripts/audio/setup.sh` 安装
+- **Note**: 它运行时下载的分离模型（`model_bs_roformer_ep_317_sdr_12.9755.ckpt`）由各自作者发布，许可以模型发布方为准，商业使用前请自行确认
+
+### MiniMax H3 官方 Skill
+- **Copyright**: MiniMax
+- **License**: MiniMax H3 Community License Agreement（不是开源许可证）
+- **Source**: https://github.com/MiniMax-AI/MiniMax-H3/tree/a107547fa669c509b8e6363fe18378d46ab3066c/skills
+- **Usage**: 9 条内置文字型 Skill。由 `scripts/fetch-minimax-skills.ts` 下载到 `assets/skills/minimax-h3/`（已在 `.gitignore`），许可原文一并下载到该目录的 `LICENSE`
+- **Note**: 文件原样下载、未修改。PopxTV 上架时在正文前加一段适配说明，并标明那一段不是官方原文。随自己的发行版分发这些文件前，请先阅读该许可
+
+---
+
+## 五、项目自有资产说明（非第三方）
+
+### 导演台默认人物模型
+- **Files**: `assets/director/characters/*.glb`
+- **Source**: 用 Tripo AI 生成，再经 PopxTV 后处理（统一身高、骨架与朝向）
+- **Note**: 列在这里是为了说明来源，不是第三方署名。这些文件不声明任何第三方的再分发许可；生成内容的使用受 Tripo AI 服务条款约束
+
+## 六、随仓库提供的 Skill 文本（来源与授权需逐项确认）
+
+下列目录含第三方 Skill 文本。目录 NOTICE 记录了可追溯的来源版本和本地许可文件；这些记录本身不能证明原作者有权许可其中吸收的内容，也不代表取得了额外授权。发布前请按 [开源发布 TODO](docs/OPEN_SOURCE_TODO.md) 补齐证据或由权利人确认发行处理方式。
+
+### 漫剧老李相关材料
+- **Files**: `assets/skills/manju-laoli/`、`assets/skills/short-drama-factory/` 及其 NOTICE 所列内容
+- **Source**: 各目录 NOTICE 记载的上游仓库、版本／提交和文件范围
+- **License evidence**: 本地目录含 MIT 文本；原始来源是否覆盖所有吸收材料、作者与再分发权仍待确认，不能据此宣称全部内容授权链已闭合
+
+### Tripo CLI 改写材料
+- **Files**: `assets/skills/tripo-cli/` 的许可及来源记录；改写后的场景资料与使用说明见 `src/domain/model3d.ts`、`src/domain/omni-skills/3d-asset/SKILL.md`
+- **Source**: `tripo-cli@0.7.3` npm 发布包；npm 元数据标为 MIT，包内未包含 LICENSE 原文
+- **Evidence**: npm dist integrity 为 `sha512-PjBi7iQfOqnEfjUtZZdPjdVB0VETsLQsU+m+ZG2631HlBm6e7nN1yobJD7mWCJjd4OTIevyUuEry3vFZr7FaOA==`；该发布包和本地 NOTICE 仍不能证明准确版权人或场景资料的授权链，详见 TODO
+
+---
+
+## 外部服务
+
+PopxTV 可以对接以下外部服务（需用户自行配置），使用受各自服务条款约束：
+
+- **PopX 生成网关**：图片、视频、音频生成
+- **PopX AI 中转**：OpenAI 兼容的大模型接口
+- **OIDC 提供商**：多用户模式下的登录
+
+---
+
+## Patent Notices
+
+本软件使用的某些音视频编解码技术可能受专利保护。详细信息请参见 [PATENTS.md](PATENTS.md)。
+
+特别注意：
+- **MP3**: 核心专利已过期（2017），但可能存在边缘专利
+- **H.264/AVC**: 需要 MPEG LA 授权（商业使用）
+- **H.265/HEVC**: 需要 MPEG LA/HEVC Advance 授权（商业使用）
+- **VP9/AV1**: 免费使用（AOMedia 专利授权）
+- **Opus**: 免版税
+
+---
+
+## Compliance
+
+1. **版权声明**：第三方组件的版权声明保留在各自的 LICENSE 文件、文件头或 `node_modules` 中。
+2. **修改说明**：修改过的第三方组件（ammo.js、Three.js / three-stdlib 的浏览器分发版、字幕字体）已在上面逐项注明，补丁和来源文件在仓库内可查。
+3. **源代码可用性**：
+   - LGPL 组件（LAME、libvips、FFmpeg）均未修改，以原样的预编译形式或独立进程使用，源代码可从各自官方网站获取。
+   - MPL-2.0 组件（mediabunny、@mediabunny/mp3-encoder）未修改。
+4. **非商业许可**：仓库和默认安装脚本里不含 CC-BY-NC 许可的模型。
+
+如对本文件有疑问，请在 GitHub Issues 中提出。
+
+---
+
+最后更新: 2026-10-26

@@ -1,0 +1,153 @@
+name: CI
+
+on:
+  push:
+    branches: [ main, master, develop ]
+  pull_request:
+    branches: [ main, master, develop ]
+
+jobs:
+  typecheck:
+    name: TypeScript Type Check
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run type check
+        run: npm run typecheck
+      - name: Check i18n resources and shipped runtime
+        run: npm run check:i18n
+      - name: Check embedded frontend templates
+        run: node scripts/check-tpl.ts
+      - name: Check Agent tool schemas (offline)
+        env:
+          DATA_DIR: /tmp/popxtv-ci-${{ github.run_id }}-${{ github.run_attempt }}-tool-schemas
+        run: node scripts/check-tools.ts
+
+  smoke:
+    name: Smoke Tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - name: Install dependencies
+        run: npm ci
+      - name: Install media test dependency
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Boot check (start server on empty DB)
+        run: node scripts/check-boot.ts
+      - name: Standalone mode check
+        run: node scripts/check-standalone.ts
+      - name: Config encryption and key recovery (offline)
+        run: node scripts/check-config-encryption.ts
+      - name: Onboarding state, permissions and configuration guidance (offline)
+        run: node scripts/check-onboarding.ts
+      - name: Shared account menu and management entry
+        run: node scripts/check-account-panel.ts
+      - name: AI channel identity and masked key suffix (offline)
+        run: node scripts/check-ai-channel-status.ts
+      - name: Advisory model test failure labels (offline)
+        run: |
+          node scripts/check-model-test-status.ts
+          node scripts/check-admin-agents.ts
+      - name: Generation provider registry check
+        run: node scripts/check-providers.ts
+      - name: Docker post-build initialization (offline mocks, no application startup)
+        run: node scripts/check-docker-bootstrap.ts
+      - name: Downloaded Skill integrity and license recovery (offline mocks)
+        run: node scripts/check-fetch-minimax-skills.ts
+      - name: Source LLM channel (localhost mock only)
+        run: node scripts/check-source-llm.ts
+      - name: Agent without local credit conversion (offline)
+        run: node scripts/check-agent-no-local-rate.ts
+      - name: Provider settlement and retired local billing (offline)
+        run: node scripts/check-provider-billing.ts
+      - name: Source media ledger and protected outputs (localhost mock only)
+        run: node scripts/check-source-media.ts
+      - name: Source video input roles and canvas modes (offline)
+        run: node scripts/check-source-video-input.ts
+      - name: Source video capabilities and model matching (offline)
+        run: |
+          node scripts/check-source-video-capabilities.ts
+          node scripts/check-agent-recommend-video.ts
+      - name: Source model fallback and final receipt guards (offline)
+        env:
+          DATA_DIR: /tmp/popxtv-ci-${{ github.run_id }}-${{ github.run_attempt }}-generation-guards
+        run: |
+          node scripts/check-source-model-fallback.ts
+          node scripts/check-agent-generation-stop.ts
+          node scripts/check-agent-auto-rerun.ts
+      - name: Source vision and image attachment isolation (offline)
+        run: |
+          node scripts/check-source-agent-vision.ts
+          node scripts/check-agent-read-images.ts
+      - name: Agent video card model selection (offline)
+        run: node scripts/check-agent-video-selection.ts
+      - name: Source model selection catalog (offline mock only)
+        run: node scripts/check-agent-media-catalog.ts
+      - name: Source connection and channel switching (localhost mock only)
+        run: node scripts/check-source-config.ts
+      - name: Source storage proxy and cache integrity (offline mock)
+        run: node scripts/check-source-storage.ts
+      - name: Source catalog refresh, stale snapshots and safe job errors (offline mock)
+        run: node scripts/check-source-catalog-sync.ts
+
+  build:
+    name: Build Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          push: false
+          tags: popxtv:test
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  security:
+    name: Security Audit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Run npm audit
+        run: npm audit --audit-level=moderate
+
+      - name: Check for secrets (using gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

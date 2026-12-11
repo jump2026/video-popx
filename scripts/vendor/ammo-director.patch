@@ -1,0 +1,132 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index addb88a..3eaeaef 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -34,44 +34,13 @@ set(TOTAL_MEMORY 67108864 CACHE STRING "Total Memory")
+ set(ALLOW_MEMORY_GROWTH 0 CACHE STRING "Allow Memory Growth")
+ 
+ set(EMCC_ARGS
+-  --extern-pre-js ${AMMO_FRONT_MATTER_FILE}
+-  --llvm-lto 1
+-  --post-js glue.js
+-  --post-js ${AMMO_ONLOAD_FILE}
+-  -O3
+-  -s ALLOW_MEMORY_GROWTH=${ALLOW_MEMORY_GROWTH}
+-  -s ALLOW_TABLE_GROWTH=1
+-  -s EXPORTED_FUNCTIONS=["_malloc"]
+-  -s EXPORTED_RUNTIME_METHODS=["UTF8ToString"]
+-  -s EXTRA_EXPORTED_RUNTIME_METHODS=["addFunction"]
+-  -s EXPORT_NAME="Ammo"
+-  -s MODULARIZE=1
+-  -s NO_EXIT_RUNTIME=1
+-  -s NO_FILESYSTEM=1
+-  -s TOTAL_MEMORY=${TOTAL_MEMORY})
+-
+-if(${CLOSURE})
+-  # Ignore closure errors about the bullet Node class
+-  # (Node is a DOM thing too)
+-  LIST(APPEND EMCC_ARGS
+-    --closure 1
+-    -s IGNORE_CLOSURE_COMPILER_ERRORS=1)
+-else()
+-  LIST(APPEND EMCC_ARGS
+-    -s NO_DYNAMIC_EXECUTION=1)
+-endif()
+-
+-set(EMCC_JS_ARGS ${EMCC_ARGS}
+-  -s AGGRESSIVE_VARIABLE_ELIMINATION=1
+-  -s ELIMINATE_DUPLICATE_FUNCTIONS=1
+-  -s LEGACY_VM_SUPPORT=1
+-  -s SINGLE_FILE=1
+-  -s WASM=0)
+-
+-set(EMCC_WASM_ARGS ${EMCC_ARGS}
+-  -s BINARYEN_IGNORE_IMPLICIT_TRAPS=1
+-  -s WASM=1)
+-
++ --post-js glue.js --post-js ${AMMO_ONLOAD_FILE}
++ -O3 -s ALLOW_MEMORY_GROWTH=1 -s ALLOW_TABLE_GROWTH=1
++ -s EXPORTED_FUNCTIONS=["_malloc","_free"]
++ -s EXPORTED_RUNTIME_METHODS=["UTF8ToString","addFunction"]
++ -s EXPORT_NAME=Ammo -s MODULARIZE=1 -s EXPORT_ES6=1 -s ENVIRONMENT=web,node
++ -s NO_EXIT_RUNTIME=1 -s FILESYSTEM=0 -s INITIAL_MEMORY=67108864)
++set(EMCC_WASM_ARGS ${EMCC_ARGS} -s WASM=1)
+ set(EMCC_GLUE_ARGS
+   -c
+   -I${BULLET_SRC_DIR}
+@@ -104,7 +73,7 @@ add_custom_target(ammo-bindings ALL DEPENDS glue.js glue.o)
+ add_custom_command(
+   OUTPUT ammo.js
+   COMMAND emcc glue.o ${BULLET_LIBS} ${EMCC_JS_ARGS} -o ammo.js
+-  DEPENDS ammo-bindings ${AMMO_FRONT_MATTER_FILE} ${AMMO_ONLOAD_FILE} ${BULLET_TARGETS}
++  DEPENDS ammo-bindings glue.o glue.js ${AMMO_FRONT_MATTER_FILE} ${AMMO_ONLOAD_FILE} ${BULLET_TARGETS}
+   COMMENT "Building ammo javascript"
+   VERBATIM)
+ add_custom_target(ammo-javascript ALL DEPENDS ammo.js)
+@@ -114,7 +83,7 @@ add_custom_target(ammo-javascript ALL DEPENDS ammo.js)
+ add_custom_command(
+   OUTPUT ammo.wasm.js ammo.wasm.wasm
+   COMMAND emcc glue.o ${BULLET_LIBS} ${EMCC_WASM_ARGS} -o ammo.wasm.js
+-  DEPENDS ammo-bindings ${AMMO_FRONT_MATTER_FILE} ${AMMO_ONLOAD_FILE} ${BULLET_TARGETS}
++  DEPENDS ammo-bindings glue.o glue.js ${AMMO_FRONT_MATTER_FILE} ${AMMO_ONLOAD_FILE} ${BULLET_TARGETS}
+   COMMENT "Building ammo webassembly"
+   VERBATIM)
+ add_custom_target(ammo-wasm ALL DEPENDS ammo.wasm.js ammo.wasm.wasm)
+diff --git a/ammo.h b/ammo.h
+index 56da162..5280b4b 100644
+--- a/ammo.h
++++ b/ammo.h
+@@ -20,3 +20,9 @@ typedef btAlignedObjectArray<int> btIntArray;
+ typedef btAlignedObjectArray<btIndexedMesh> btIndexedMeshArray;
+ typedef btAlignedObjectArray<const btCollisionObject*> btConstCollisionObjectArray;
+ typedef btAlignedObjectArray<btScalar> btScalarArray;
++
++
++struct btDirectorSoftBodyConfig {
++ void setAeroModel(btSoftBody* body, int model) { body->m_cfg.aeromodel = static_cast<btSoftBody::eAeroModel::_>(model); }
++ int getAeroModel(btSoftBody* body) { return static_cast<int>(body->m_cfg.aeromodel); }
++};
+diff --git a/ammo.idl b/ammo.idl
+index d9d6308..bc7c1db 100644
+--- a/ammo.idl
++++ b/ammo.idl
+@@ -816,6 +816,8 @@ interface btConeTwistConstraint {
+   void btConeTwistConstraint([Ref] btRigidBody rbA, [Ref] btTransform rbAFrame);
+ 
+   void setLimit(long limitIndex, float limitValue);
++  void setLimit(float swing1, float swing2, float twist, float softness, float bias, float relaxation);
++  void setFixThresh(float value);
+   void setAngularOnly(boolean angularOnly);
+   void setDamping(float damping);
+   void enableMotor(boolean b);
+@@ -857,6 +859,9 @@ interface btSliderConstraint {
+   void setLowerAngLimit(float lowerAngLimit);
+   void setUpperAngLimit(float upperAngLimit);
+ 
++  void setPoweredAngMotor(boolean enabled);
++  void setTargetAngMotorVelocity(float value);
++  void setMaxAngMotorForce(float value);
+   void setPoweredLinMotor(boolean onOff);
+   void setMaxLinMotorForce(float maxLinMotorForce);
+   void setTargetLinMotorVelocity(float targetLinMotorVelocity);
+@@ -1210,8 +1215,15 @@ interface Config {
+   attribute long collisions;
+ };
+ 
++interface btDirectorSoftBodyConfig {
++ void btDirectorSoftBodyConfig();
++ void setAeroModel(btSoftBody body, long model);
++ long getAeroModel(btSoftBody body);
++};
++
+ interface btSoftBody {
+   void btSoftBody(btSoftBodyWorldInfo worldInfo, long node_count, btVector3 x, float[] m);
++  void setPose(boolean volume, boolean frame);
+ 
+   [Value] attribute Config m_cfg;
+   [Value] attribute tNodeArray m_nodes;
+@@ -1285,3 +1297,4 @@ interface btSoftBodyHelpers {
+   btSoftBody CreateFromTriMesh([Ref] btSoftBodyWorldInfo worldInfo, float[] vertices, long[] triangles, long ntriangles, boolean randomizeConstraints);
+   btSoftBody CreateFromConvexHull([Ref] btSoftBodyWorldInfo worldInfo, [Const] btVector3 vertices, long nvertices, boolean randomizeConstraints);
+ };
++
