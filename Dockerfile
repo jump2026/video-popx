@@ -1,4 +1,4 @@
-FROM node:24-slim AS base
+FROM node:25-slim AS base
 
 # 安装系统依赖
 RUN apt-get update && apt-get install -y \
