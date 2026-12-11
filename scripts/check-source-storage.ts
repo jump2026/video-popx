@@ -10,6 +10,7 @@ import { relative, extname } from 'node:path'
 import { stripTypeScriptTypes } from 'node:module'
 import vm from 'node:vm'
 import { execFileSync } from 'node:child_process'
+import { createServerT } from '../src/i18n/server.ts'
 const dir = await mkdtemp(resolve(tmpdir(),'popxtv-source-storage-'))
 Object.assign(process.env,{DATA_DIR:dir,POPX_SOURCE_BASE_URL:'https://storage.mock.invalid',POPX_SOURCE_SKEY:'skey_live_1111111111111111_' + 'A'.repeat(43),POPX_SOURCE_ALLOW_INSECURE:'',POPX_OPEN_STORAGE_CLIENT_ID:'must-not-be-used',POPX_OPEN_STORAGE_CLIENT_SECRET:'must-not-be-used'})
 const originalFetch = globalThis.fetch, oldLog = console.log, oldWarn = console.warn
@@ -319,7 +320,8 @@ try {
   })
   await check('cloud storage pane renders scope failures, mapping states and escaped filenames',async()=>{
     const code=await readFile(resolve('src/web/page.ts'),'utf8'),start=code.indexOf('let storageAdmin = null'),end=code.indexOf('/* ---------------------------------------------------------------- 人像库',start)
-    const context=vm.createContext({window:{},api:async()=>{},keyJson:()=>{},renderMembers:()=>{},confirm:()=>false,esc:(v:unknown)=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),keyRow:(a:string,b:string)=>a+b,SRC_STATE:{connected:'已连接'}})
+    const t=createServerT('zh-CN')
+    const context=vm.createContext({window:{popT:t,popH:t},api:async()=>{},keyJson:()=>{},renderMembers:()=>{},confirm:()=>false,esc:(v:unknown)=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),keyRow:(a:string,b:string)=>a+b,SRC_STATE:{connected:'已连接'}})
     vm.runInContext(code.slice(start,end),context)
     const render=(value:unknown)=>{context.fixture=value;return vm.runInContext('storageAdmin = fixture; storageAdminPane()',context) as string}
     let html=render({...overview,status:{...overview.status,supported:false,readable:false,missingScopes:['storage:read','storage:write'],reason:'缺少存储权限'}})
@@ -332,10 +334,11 @@ try {
     assert.ok(code.includes("isSuper ? ['portraits', 'perms', 'storage']"))
   })
   await check('browser storage writes never auto-retry network/502 failures',async()=>{
-    const code=await readFile(resolve('src/web/page.ts'),'utf8'),start=code.indexOf('const api = async (path, opts) =>'),end=code.indexOf('\n}',start)+2
+    const code=await readFile(resolve('src/web/page.ts'),'utf8'),start=code.indexOf('const apiRequest = async (path, opts) =>'),end=code.indexOf('\n}',start)+2
+    assert.ok(start>=0&&end>start,'找到当前前端请求实现 apiRequest')
     let fetched=0
-    const context=vm.createContext({AbortController,DOMException,Date,Math,Set,setTimeout,clearTimeout,roBlocked:()=>false,RETRY_WINDOW:90000,TRY_TIMEOUT:45000,TRY_TIMEOUT_UPLOAD:180000,RETRY_TIP_AFTER:1,RETRY_BACKOFF_MAX:3000,retrying:new Set(),syncReconn:()=>{},napMs:()=>{throw new Error('must not retry')},location:{},fetch:async()=>{fetched++;return json({error:{code:'storage_provider_error',message:'安全错误',requestId:'req_ui',providerCode:'OPEN_STORAGE_UPLOAD_CONFIRM_MISMATCH'}},502)}})
-    vm.runInContext(code.slice(start,end)+'\nthis.callApi = api',context)
+    const context=vm.createContext({AbortController,DOMException,Date,Math,Set,setTimeout,clearTimeout,roBlocked:()=>false,RETRY_WINDOW:90000,TRY_TIMEOUT:45000,TRY_TIMEOUT_UPLOAD:180000,RETRY_TIP_AFTER:1,RETRY_BACKOFF_MAX:3000,retrying:new Set(),syncReconn:()=>{},obApiError:()=>{},napMs:()=>{throw new Error('must not retry')},location:{},fetch:async()=>{fetched++;return json({error:{code:'storage_provider_error',message:'安全错误',requestId:'req_ui',providerCode:'OPEN_STORAGE_UPLOAD_CONFIRM_MISMATCH'}},502)}})
+    vm.runInContext(code.slice(start,end)+'\nthis.callApi = apiRequest',context)
     await assert.rejects(context.callApi('/source/storage/restore',{method:'POST',body:'{}'}),(e:unknown)=>(e as {providerCode:string}).providerCode==='OPEN_STORAGE_UPLOAD_CONFIRM_MISMATCH');assert.equal(fetched,1)
   })
   await check('401 invalidates source connection and blocks further requests',async()=>{

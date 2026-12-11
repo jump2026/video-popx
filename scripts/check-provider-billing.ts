@@ -176,10 +176,8 @@ try {
     .run('legacy-pending', 'member', 'old-trade', 10, 100, 'pending', 0, Date.now(), Date.now(), 'https://payment.offline.invalid/old')
   assert.equal(billingReport('member', new URLSearchParams()).orders[0]?.qrUrl, undefined, 'Historical pending orders cannot expose active payment links')
   const menuContext = vm.createContext({ window: {}, document: { querySelectorAll: () => [] } })
-  // Only invoke the pure menu renderer, without event binding or DOM dependencies.
-  const menuStart = ACCOUNT_PANEL_JS.indexOf('function apPanelHtml(')
-  const menuEnd = ACCOUNT_PANEL_JS.indexOf('\n/*', ACCOUNT_PANEL_JS.indexOf('function apPanelHtml('))
-  vm.runInContext('const apEsc=String,AP_ICO={admin:"",pen:"",cli:"",theme:"",out:""};' + ACCOUNT_PANEL_JS.slice(menuStart, menuEnd) + '\nglobalThis.menu=apPanelHtml', menuContext)
+  // Load the shipped shared helpers, then invoke only the menu renderer, without DOM events.
+  vm.runInContext(ACCOUNT_PANEL_JS + '\nglobalThis.menu=apPanelHtml', menuContext)
   const menu = menuContext.menu({ sub: 'member', role: 'member' }, {})
   assert.ok(!menu.includes('/shop') && !menu.includes('点数余额'))
   assert.ok(!menu.includes('ap-channels') && !menu.includes('模型费用由所选渠道结算'), '头像菜单移除渠道与计费摘要')

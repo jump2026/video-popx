@@ -132,13 +132,16 @@ try {
   }
 
   // 明确缺配置的 503 必须一次返回，不能被通用重连等待掩盖。
-  const apiCode = PAGE.match(/const api = async \(path, opts\) => \{[\s\S]*?\n\}/)![0]
+  const apiCode = PAGE.match(/const apiRequest = async \(path, opts\) => \{[\s\S]*?\n\}/)?.[0]
+  const apiWrapper = PAGE.match(/const api = \(path, opts\) => \{[\s\S]*?\n\}/)?.[0]
+  assert.ok(apiCode, '找到当前前端请求实现 apiRequest')
+  assert.ok(apiWrapper, '找到当前前端 API 包装入口')
   let requests = 0, helped = 0
   const apiCtx: any = {roBlocked:()=>false,Date,Math,AbortController,setTimeout,clearTimeout,DOMException,
     RETRY_WINDOW:90000,TRY_TIMEOUT:45000,TRY_TIMEOUT_UPLOAD:100000,RETRY_TIP_AFTER:1000,RETRY_BACKOFF_MAX:1000,
     retrying:new Set(),syncReconn:()=>{},napMs:()=>{throw Error('不应重连')},obApiError:()=>helped++,
     fetch:async()=>{requests++;return {status:503,ok:false,json:async()=>({error:{code:'SOURCE_NOT_CONFIGURED',message:'未配置源站连接'}})}}}
-  await assert.rejects(vm.runInNewContext(apiCode + ";api('/test')",apiCtx), (e:any)=>e.code === 'SOURCE_NOT_CONFIGURED')
+  await assert.rejects(vm.runInNewContext(apiCode + '\n' + apiWrapper + ";api('/test')",apiCtx), (e:any)=>e.code === 'SOURCE_NOT_CONFIGURED')
   assert.equal(requests,1)
   assert.equal(helped,1)
   const quick = PAGE.match(/window\.obCanvasStart = async \(kind\) => \{[\s\S]*?\n\}/)![0]
